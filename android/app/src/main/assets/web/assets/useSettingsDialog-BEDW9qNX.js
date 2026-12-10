@@ -1,0 +1,1 @@
+import{t as e}from"./status-DkoEBqOu.js";import{Zt as t}from"./dist-BI34Qism.js";var n=t(!1),r=t(`general`),i=t(),a=t([]),o=()=>({open:n,initialCategory:r,initialHighlight:i,initialParentKeys:a,show:(t,o,s=[])=>{r.value=t??(e().settingsCategory||`general`),i.value=o,a.value=s,n.value=!0},hide:()=>{n.value=!1},rememberCategory:t=>{e().settingsCategory=t}});export{o as t};

@@ -1,0 +1,1 @@
+var e=e=>({id:e.id??``,title:e.name,cover:e.cover,subtitle:e.artist??``,trackCount:e.trackCount??0}),t=e=>({id:e.id??``,title:e.name,cover:e.avatar,trackCount:0}),n=e=>({id:e.id??``,title:e.name,cover:e.cover,trackCount:e.trackCount??0}),r=t=>t.map(e),i=e=>e.map(t);export{n as a,i,r as n,t as r,e as t};

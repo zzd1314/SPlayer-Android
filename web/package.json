@@ -1,0 +1,46 @@
+{
+  "name": "splayer-android-renderer",
+  "private": true,
+  "version": "1.2.3",
+  "description": "SPlayer-Next 渲染层（Android 移植版，复用原项目 Vue 组件与设计系统）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@applemusic-like-lyrics/core": "^0.7.2",
+    "@material/material-color-utilities": "^0.4.0",
+    "@vueuse/core": "^14.4.0",
+    "@vueuse/integrations": "^14.4.0",
+    "colord": "^2.9.3",
+    "localforage": "^1.10.0",
+    "lyric-dom": "^0.3.1",
+    "lyric-kit": "^0.7.0",
+    "marked": "^18.1.2",
+    "opencc-js": "^1.4.2",
+    "pinia": "^4.1.0",
+    "pinia-plugin-persistedstate": "^4.7.1",
+    "reka-ui": "^2.12.0",
+    "sortablejs": "^1.15.7",
+    "uqr": "^0.1.3",
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.4.17",
+    "vue-router": "^5.4.0"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.150",
+    "@iconify-json/material-symbols": "^1.2.97",
+    "@types/node": "^24.19.2",
+    "@types/sortablejs": "^1.15.9",
+    "@vitejs/plugin-vue": "^6.0.10",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "unocss": "^66.12.0",
+    "unplugin-auto-import": "^21.1.0",
+    "unplugin-icons": "^24.0.0",
+    "unplugin-vue-components": "^32.1.0",
+    "vite": "^8.3.5"
+  }
+}

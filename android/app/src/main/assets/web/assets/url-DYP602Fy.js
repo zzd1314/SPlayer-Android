@@ -1,0 +1,1 @@
+var e=e=>!!e&&/^https?:\/\//i.test(e),t=t=>{e(t)&&window.open(t,`_blank`,`noopener,noreferrer`)};export{t as n,e as t};

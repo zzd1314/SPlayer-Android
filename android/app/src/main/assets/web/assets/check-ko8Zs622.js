@@ -1,0 +1,1 @@
+import{Jt as e,K as t,Y as n,xt as r}from"./dist-BI34Qism.js";var i={viewBox:`0 0 24 24`,width:`1em`,height:`1em`};function a(e,a){return r(),n(`svg`,i,[...a[0]||=[t(`path`,{fill:`none`,stroke:`currentColor`,"stroke-linecap":`round`,"stroke-linejoin":`round`,"stroke-width":`2`,d:`M20 6L9 17l-5-5`},null,-1)]])}var o=e({name:`lucide-check`,render:a});export{o as t};

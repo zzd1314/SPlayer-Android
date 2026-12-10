@@ -1,0 +1,1 @@
+var e=0,t=()=>{e++,e===1&&window.api.player.setFftEnabled(!0)},n=()=>{e!==0&&(e--,e===0&&window.api.player.setFftEnabled(!1))};export{n,t};

@@ -1,0 +1,738 @@
+/**
+ * 移动端视觉系统
+ *
+ * 在 android.css（窄屏布局修正）之上统一手机端观感：
+ * 珊瑚色强调、玻璃层级、紧凑但不拥挤的排版、48px 以上触控目标。
+ * 只在 html[data-mobile-ui] 下生效，不改变桌面端布局。
+ */
+
+:root {
+  --m-ui-gutter: 16px;
+  --m-ui-card: rgb(var(--s-on-surface) / 0.05);
+  --m-ui-card-strong: rgb(var(--s-on-surface) / 0.075);
+  --m-ui-line: rgb(var(--s-on-surface) / 0.085);
+  --m-ui-text-2: rgb(var(--s-on-surface) / 0.62);
+  --m-ui-text-3: rgb(var(--s-on-surface) / 0.42);
+}
+
+html[data-mobile-ui] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-mobile-ui] body {
+  background:
+    radial-gradient(120% 70% at 12% -8%, rgb(var(--s-primary) / 0.16), transparent 54%),
+    radial-gradient(90% 60% at 100% 4%, rgb(126 94 255 / 0.1), transparent 58%),
+    rgb(var(--s-surface));
+  background-attachment: fixed;
+}
+
+html[data-mobile-ui] .player-shell.mobile-shell {
+  background: transparent;
+}
+
+/* ── 顶部应用栏 ─────────────────────────────────────────── */
+html[data-mobile-ui] .player-shell > .flex-1 > header.h-16 {
+  position: relative;
+  z-index: 40;
+  height: 58px !important;
+  padding: 0 12px !important;
+  background: rgb(var(--s-surface) / 0.74);
+  border-bottom: 1px solid var(--m-ui-line);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+}
+
+/* ── 主滚动区 ──────────────────────────────────────────── */
+html[data-mobile-ui] main.mobile-main-content {
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+}
+
+html[data-mobile-ui] main.mobile-main-content::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-mobile-ui] main h1 {
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.035em !important;
+}
+
+html[data-mobile-ui] main h2 {
+  letter-spacing: -0.025em;
+}
+
+html[data-mobile-ui] main h3 {
+  font-size: 16px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.015em;
+}
+
+html[data-mobile-ui] main section h3 + p {
+  margin-top: 3px !important;
+  font-size: 11.5px !important;
+  opacity: 0.85;
+}
+
+/* 页面头部统一节奏 */
+html[data-mobile-ui] main .shrink-0.px-5.pb-2 {
+  padding: 18px var(--m-ui-gutter) 10px !important;
+}
+
+html[data-mobile-ui] main .shrink-0.px-5.pb-2 > .flex.items-baseline.gap-4,
+html[data-mobile-ui] main .shrink-0.px-5.pb-2 > .flex.items-center.gap-4 {
+  align-items: flex-end !important;
+  gap: 10px !important;
+  margin: 2px 0 10px !important;
+}
+
+html[data-mobile-ui] main .shrink-0.px-5.pb-2 .text-sm {
+  font-size: 11.5px !important;
+}
+
+/* ── 首页 ──────────────────────────────────────────────── */
+html[data-mobile-ui] main div[class*="max-w-[1400px]"] {
+  padding: 20px var(--m-ui-gutter) 118px !important;
+  gap: 24px !important;
+}
+
+html[data-mobile-ui] main header.flex.items-start.justify-between {
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+
+html[data-mobile-ui] main header.flex.items-start.justify-between > div:first-child p {
+  margin-top: 6px !important;
+  font-size: 12.5px !important;
+  color: var(--m-ui-text-2) !important;
+}
+
+html[data-mobile-ui] main header.flex.items-start.justify-between > div:last-child {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100%;
+}
+
+html[data-mobile-ui] main header.flex.items-start.justify-between > div:last-child > div {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--m-ui-line);
+  border-radius: 14px;
+  background: var(--m-ui-card);
+  text-align: left !important;
+}
+
+html[data-mobile-ui] main header.flex.items-start.justify-between > div:last-child > div > div:first-child {
+  justify-content: flex-start !important;
+}
+
+html[data-mobile-ui] main header.flex.items-start.justify-between .text-2xl {
+  font-size: 19px !important;
+  line-height: 1.1;
+}
+
+html[data-mobile-ui] main header.flex.items-start.justify-between .text-sm {
+  font-size: 10px !important;
+}
+
+html[data-mobile-ui] main header.flex.items-start.justify-between .text-xs {
+  margin-top: 3px !important;
+  font-size: 10px !important;
+  color: var(--m-ui-text-3) !important;
+}
+
+/* Hero */
+html[data-mobile-ui] main .min-h-40 {
+  position: relative;
+  min-height: 0 !important;
+  overflow: hidden;
+  border: 1px solid rgb(var(--s-primary) / 0.2) !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(100% 150% at 0% 0%, rgb(var(--s-primary) / 0.26), transparent 58%),
+    linear-gradient(145deg, rgb(var(--s-primary) / 0.14), rgb(var(--s-on-surface) / 0.035) 72%) !important;
+  box-shadow:
+    0 16px 40px rgb(0 0 0 / 0.18),
+    inset 0 1px 0 rgb(var(--s-on-surface) / 0.08);
+}
+
+html[data-mobile-ui] main .min-h-40::after {
+  content: "";
+  position: absolute;
+  right: -36px;
+  top: -50px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: rgb(var(--s-primary) / 0.18);
+  filter: blur(42px);
+  pointer-events: none;
+}
+
+html[data-mobile-ui] main .min-h-40 > .flex.items-stretch {
+  position: relative;
+  z-index: 1;
+  gap: 14px !important;
+  padding: 14px !important;
+}
+
+html[data-mobile-ui] main .min-h-40 .size-32 {
+  width: 98px !important;
+  height: 98px !important;
+  border-radius: 18px !important;
+  box-shadow:
+    0 10px 26px rgb(0 0 0 / 0.3),
+    0 0 0 1px rgb(var(--s-on-surface) / 0.1);
+}
+
+html[data-mobile-ui] main .min-h-40 h2 {
+  font-size: 17px !important;
+  line-height: 1.28 !important;
+}
+
+html[data-mobile-ui] main .min-h-40 p {
+  font-size: 12px !important;
+  color: var(--m-ui-text-2) !important;
+}
+
+html[data-mobile-ui] main .min-h-40 .s-button {
+  height: 32px;
+  padding-inline: 12px;
+  font-size: 12px;
+}
+
+/* 快捷入口 */
+html[data-mobile-ui] main section.grid.grid-cols-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html[data-mobile-ui] main section.grid.grid-cols-4 > * {
+  min-height: 72px;
+  padding: 13px !important;
+  border: 1px solid var(--m-ui-line) !important;
+  border-radius: 18px !important;
+  background: var(--m-ui-card) !important;
+  box-shadow: none !important;
+}
+
+html[data-mobile-ui] main section.grid.grid-cols-4 > * > div:first-child {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 12px !important;
+  background: rgb(var(--s-primary) / 0.14) !important;
+}
+
+html[data-mobile-ui] main section.grid.grid-cols-4 > * .text-sm {
+  font-size: 13px !important;
+}
+
+html[data-mobile-ui] main section.grid.grid-cols-4 > * .text-xs {
+  font-size: 10.5px !important;
+  margin-top: 2px;
+}
+
+/* 继续聆听 */
+html[data-mobile-ui] main section .grid.grid-cols-3 {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+
+html[data-mobile-ui] main section .grid.grid-cols-3 > * {
+  min-height: 66px;
+  padding: 10px 12px !important;
+  border: 1px solid var(--m-ui-line) !important;
+  border-radius: 17px !important;
+  background: var(--m-ui-card) !important;
+  box-shadow: none !important;
+}
+
+html[data-mobile-ui] main section .grid.grid-cols-3 > * .size-12 {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 11px !important;
+}
+
+html[data-mobile-ui] main section .grid.grid-cols-3 > * .text-sm {
+  font-size: 13px !important;
+}
+
+html[data-mobile-ui] main section .grid.grid-cols-3 > * .text-xs {
+  font-size: 10.5px !important;
+}
+
+/* 封面卡 */
+html[data-mobile-ui] main .cover-card-image {
+  border-radius: 16px !important;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.22);
+}
+
+html[data-mobile-ui] main .cursor-pointer.group > div.flex.flex-col.gap-0\.5 {
+  padding: 8px 2px 2px !important;
+}
+
+/* ── 歌曲行 ────────────────────────────────────────────── */
+html[data-mobile-ui] main [data-song-item] {
+  height: 76px !important;
+  gap: 8px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
+  border-width: 0 !important;
+  border-radius: 16px !important;
+  background: transparent !important;
+}
+
+html[data-mobile-ui] main [data-song-item]:hover {
+  background: rgb(var(--s-on-surface) / 0.045) !important;
+}
+
+html[data-mobile-ui] main [data-song-item][class*="bg-primary/16"] {
+  background:
+    linear-gradient(90deg, rgb(var(--s-primary) / 0.16), rgb(var(--s-primary) / 0.035)) !important;
+  border-bottom: none !important;
+  box-shadow: inset 3px 0 0 rgb(var(--s-primary));
+}
+
+html[data-mobile-ui] main [data-song-item][class*="bg-primary/10"] {
+  background: rgb(var(--s-primary) / 0.08) !important;
+  border-bottom: none !important;
+}
+
+html[data-mobile-ui] main [data-song-item] .song-row-info > .shrink-0 {
+  width: 46px !important;
+  height: 46px !important;
+  border-radius: 11px !important;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+}
+
+html[data-mobile-ui] main [data-song-item] .song-row-info .truncate:first-child,
+html[data-mobile-ui] main [data-song-item] .song-row-info .text-\[15px\] {
+  font-size: 13.5px !important;
+  line-height: 1.35 !important;
+}
+
+html[data-mobile-ui] main [data-song-item] .song-row-info .text-xs,
+html[data-mobile-ui] main [data-song-item] .song-row-info .text-\[11px\] {
+  margin-top: 2px;
+  font-size: 10.5px !important;
+  color: var(--m-ui-text-3) !important;
+}
+
+html[data-mobile-ui] main [data-song-item] .song-row-duration {
+  width: 42px !important;
+  font-size: 10.5px !important;
+  color: var(--m-ui-text-3) !important;
+}
+
+/* ── 扫码登录 ───────────────────────────────────────────── */
+html[data-mobile-ui] [data-dialog-content]:has(img[alt="QR"]) {
+  width: calc(100vw - 24px) !important;
+  max-height: calc(100dvh - 104px) !important;
+  background: rgb(var(--s-surface-panel)) !important;
+  border: 1px solid var(--m-ui-line) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 28px 80px rgb(0 0 0 / 0.55) !important;
+}
+
+html[data-mobile-ui] [data-dialog-content]:has(img[alt="QR"]) > div.flex-1 {
+  padding: 22px 20px 6px !important;
+  overflow-y: auto !important;
+  scrollbar-width: none;
+}
+
+html[data-mobile-ui] [data-dialog-content]:has(img[alt="QR"]) > div.flex-1::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── 歌手页 ─────────────────────────────────────────────── */
+html[data-mobile-ui] .artist-header {
+  padding: 8px var(--m-ui-gutter) 0 !important;
+}
+
+html[data-mobile-ui] .artist-header > .flex {
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin: 4px 0 12px !important;
+}
+
+html[data-mobile-ui] .artist-avatar {
+  width: 116px !important;
+  height: 116px !important;
+  border-radius: 9999px !important;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.38);
+}
+
+html[data-mobile-ui] .artist-info {
+  width: 100% !important;
+  align-items: center !important;
+  padding: 0 !important;
+}
+
+html[data-mobile-ui] .artist-info h1 {
+  max-width: 100%;
+  text-align: center;
+  font-size: 26px !important;
+  line-height: 1.2 !important;
+}
+
+html[data-mobile-ui] .artist-info > div:first-child {
+  align-items: center;
+  gap: 6px !important;
+  width: 100%;
+}
+
+html[data-mobile-ui] .artist-info .overflow-hidden.flex {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px !important;
+}
+
+html[data-mobile-ui] .artist-info > .mt-auto {
+  width: 100%;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+
+html[data-mobile-ui] .artist-info > .mt-auto > div:first-child {
+  justify-content: center;
+}
+
+html[data-mobile-ui] .artist-info .w-40,
+html[data-mobile-ui] .artist-info .focus-within\:w-56 {
+  width: 100% !important;
+}
+
+/* ── 详情页头部 ─────────────────────────────────────────── */
+html[data-mobile-ui] .collection-header {
+  padding: 14px 12px 6px !important;
+}
+
+html[data-mobile-ui] .collection-head {
+  gap: 13px !important;
+}
+
+html[data-mobile-ui] .collection-cover {
+  width: 104px !important;
+  height: 104px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.3);
+}
+
+html[data-mobile-ui] .collection-title {
+  font-size: 19px !important;
+  line-height: 1.24 !important;
+}
+
+html[data-mobile-ui] .collection-meta {
+  gap: 8px !important;
+  font-size: 11px !important;
+  color: var(--m-ui-text-3) !important;
+}
+
+html[data-mobile-ui] .collection-actions {
+  margin-top: 6px !important;
+}
+
+html[data-mobile-ui] .collection-action-buttons .s-button {
+  height: 36px;
+  padding-inline: 14px;
+  font-size: 12px;
+}
+
+/* ── 文件夹：上下堆叠 ───────────────────────────────────── */
+html[data-mobile-ui] .s-splitter[data-orientation="horizontal"] {
+  flex-direction: column !important;
+}
+
+html[data-mobile-ui] .s-splitter[data-orientation="horizontal"] > .s-splitter-start {
+  width: 100% !important;
+  height: 188px !important;
+  border: 1px solid var(--m-ui-line);
+  border-radius: 18px !important;
+  background: var(--m-ui-card) !important;
+}
+
+html[data-mobile-ui] .s-splitter[data-orientation="horizontal"] > .s-splitter-handle {
+  width: 100% !important;
+  height: 10px !important;
+  margin: 0 !important;
+  cursor: row-resize;
+}
+
+html[data-mobile-ui] .s-splitter[data-orientation="horizontal"] > .s-splitter-handle::after {
+  width: 38px !important;
+  height: 3px !important;
+  background-color: rgb(var(--s-on-surface) / 0.16);
+}
+
+html[data-mobile-ui] .s-splitter[data-orientation="horizontal"] > .s-splitter-pane:last-child {
+  width: 100% !important;
+}
+
+/* ── 设置页 ────────────────────────────────────────────── */
+html[data-mobile-ui] [data-dialog-content]:has(.settings-shell) {
+  width: 100vw !important;
+  height: 100dvh !important;
+  max-width: 100vw !important;
+  max-height: 100dvh !important;
+  top: 0 !important;
+  left: 0 !important;
+  transform: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: rgb(var(--s-surface)) !important;
+}
+
+html[data-mobile-ui] [data-dialog-content]:has(.settings-shell) > div.flex-1 {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+html[data-mobile-ui] [data-dialog-content]:has(.settings-shell) > button.absolute {
+  z-index: 30;
+  top: 12px !important;
+  right: 12px !important;
+  background: rgb(var(--s-on-surface) / 0.06);
+  backdrop-filter: blur(8px);
+}
+
+html[data-mobile-ui] .settings-shell {
+  flex-direction: column !important;
+  background:
+    radial-gradient(110% 50% at 20% 0%, rgb(var(--s-primary) / 0.1), transparent 62%),
+    transparent !important;
+}
+
+html[data-mobile-ui] .settings-side {
+  width: 100% !important;
+  height: auto !important;
+  flex: none !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  overflow: hidden !important;
+  padding: 14px var(--m-ui-gutter) 10px !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--m-ui-line);
+}
+
+html[data-mobile-ui] .settings-side > h2 {
+  display: block !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 48px 0 2px !important;
+  font-size: 24px !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.03em;
+}
+
+html[data-mobile-ui] .settings-side > p {
+  display: none !important;
+}
+
+html[data-mobile-ui] .settings-side > div.mt-auto {
+  display: none !important;
+}
+
+html[data-mobile-ui] .settings-search,
+html[data-mobile-ui] [data-dialog-content] .settings-side > .settings-search {
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+}
+
+html[data-mobile-ui] .settings-nav {
+  overflow: visible !important;
+  flex: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-mobile-ui] .settings-nav nav {
+  flex-direction: row !important;
+  gap: 6px !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 4px !important;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 14px, #000 calc(100% - 22px), transparent 100%);
+}
+
+html[data-mobile-ui] .settings-nav nav::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-mobile-ui] .settings-nav nav > * {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: 34px !important;
+  gap: 5px !important;
+  padding: 0 12px !important;
+  border: 1px solid transparent;
+  border-radius: 999px !important;
+  background: rgb(var(--s-on-surface) / 0.05);
+  font-size: 12px !important;
+}
+
+html[data-mobile-ui] .settings-nav nav > * > span {
+  flex: none !important;
+}
+
+html[data-mobile-ui] .settings-nav nav > *[class*="bg-primary/10"] {
+  border-color: rgb(var(--s-primary) / 0.28);
+  background: rgb(var(--s-primary) / 0.14) !important;
+}
+
+html[data-mobile-ui] .settings-nav nav svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+html[data-mobile-ui] .settings-content {
+  padding: 14px var(--m-ui-gutter) calc(28px + env(safe-area-inset-bottom)) !important;
+  background: transparent !important;
+  scrollbar-width: none;
+}
+
+html[data-mobile-ui] .settings-content::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-mobile-ui] .settings-content > div > div.mb-8 {
+  margin-bottom: 20px !important;
+}
+
+html[data-mobile-ui] .settings-content h3 {
+  margin: 0 0 8px !important;
+  padding: 0 2px !important;
+  gap: 7px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--m-ui-text-2) !important;
+  letter-spacing: 0.01em;
+}
+
+html[data-mobile-ui] .settings-content h3 > span:first-child {
+  width: 3px !important;
+  height: 13px !important;
+  border-radius: 999px;
+}
+
+html[data-mobile-ui] .settings-content .flex.flex-col.gap-2\.5 {
+  gap: 7px !important;
+}
+
+html[data-mobile-ui] .settings-content > div > div > div.flex.flex-col.gap-2\.5 > div > div.flex.items-center.justify-between {
+  gap: 10px !important;
+  min-height: 58px;
+  padding: 11px 13px !important;
+  border: 1px solid var(--m-ui-line) !important;
+  border-radius: 16px !important;
+  background: var(--m-ui-card) !important;
+}
+
+html[data-mobile-ui] .settings-content .text-base {
+  font-size: 13.5px !important;
+  font-weight: 500;
+}
+
+html[data-mobile-ui] .settings-content .text-sm.text-on-surface-variant\/70 {
+  margin-top: 2px !important;
+  font-size: 10.5px !important;
+  line-height: 1.35 !important;
+  color: var(--m-ui-text-3) !important;
+}
+
+html[data-mobile-ui] .settings-content .shrink-0.w-50 {
+  width: min(46%, 164px) !important;
+  min-width: 76px;
+}
+
+html[data-mobile-ui] .settings-content .s-button {
+  font-size: 12px;
+}
+
+/* 设置页里的自定义面板统一成卡片 */
+html[data-mobile-ui] .settings-content .rounded-xl.border {
+  border-color: var(--m-ui-line) !important;
+  border-radius: 16px !important;
+}
+
+/* ── 空状态与加载 ───────────────────────────────────────── */
+html[data-mobile-ui] main .border-dashed {
+  border-color: rgb(var(--s-on-surface) / 0.1) !important;
+  border-radius: 18px !important;
+  background: rgb(var(--s-on-surface) / 0.02);
+}
+
+/* ── 迷你播放条 ─────────────────────────────────────────── */
+html[data-mobile-ui] .mobile-player-inner {
+  border: 1px solid rgb(var(--s-on-surface) / 0.1) !important;
+  background: rgb(var(--s-surface-panel) / 0.9) !important;
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  box-shadow:
+    0 10px 26px rgb(0 0 0 / 0.18),
+    inset 0 1px 0 rgb(var(--s-on-surface) / 0.08) !important;
+}
+
+html.dark[data-mobile-ui] .mobile-player-inner {
+  border-color: rgb(255 255 255 / 0.1) !important;
+  background: rgb(24 26 32 / 0.88) !important;
+  box-shadow:
+    0 14px 36px rgb(0 0 0 / 0.42),
+    inset 0 1px 0 rgb(255 255 255 / 0.08) !important;
+}
+
+html[data-mobile-ui] .mobile-player-inner .player-bar > .player-controls > button {
+  width: 38px;
+  height: 38px;
+}
+
+@media (min-width: 641px) {
+  html[data-mobile-ui] .settings-content .shrink-0.w-50 {
+    width: 200px !important;
+  }
+}
+
+/* ── 统计页 ─────────────────────────────────────────────── */
+.stats-page-head {
+  display: none;
+}
+
+html[data-mobile-ui] .stats-page-head {
+  display: block;
+  padding: 6px 2px 0;
+}
+
+html[data-mobile-ui] .stats-page-head h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: rgb(var(--s-on-surface));
+}
+
+html[data-mobile-ui] .stats-page-head p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgb(var(--s-on-surface) / 0.45);
+}
+
+@media (max-width: 640px) {
+  html[data-mobile-ui] .stats-overview-grid > :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}
+
+/* 手机端不显示键盘快捷键提示 */
+html[data-mobile-ui] .search-footer-hints {
+  display: none !important;
+}

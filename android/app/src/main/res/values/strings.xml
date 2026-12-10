@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SPlayer Next</string>
+    <string name="notification_channel_playback">正在播放</string>
+    <string name="notification_channel_lyric">状态栏歌词</string>
+    <string name="notification_channel_download">下载</string>
+</resources>

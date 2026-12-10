@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="downloads" path="downloads/" />
+    <files-path name="cache" path="cache/" />
+    <cache-path name="cache_root" path="." />
+</paths>

@@ -1,0 +1,1 @@
+var e=`__splayerLyricEngine`,t=t=>{window[e]=t},n=()=>window[e]??null;export{t as n,n as t};

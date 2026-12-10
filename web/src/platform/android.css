@@ -1,0 +1,510 @@
+/**
+ * 安卓窄屏适配
+ *
+ * 上游是桌面端布局，最窄按 900px 设计；手机竖屏的 CSS 视口只有 400~500px，
+ * 固定列数的网格会把卡片压到只剩图标。这里只在窄视口下调整列数与留白，
+ * 组件、配色、层级和交互仍完全沿用原项目，不引入任何新的视觉风格。
+ */
+
+@media (max-width: 640px) {
+  /* 页面左右留白收紧，给内容多留一点宽度 */
+  div[class*="max-w-[1400px]"] {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+    gap: 18px !important;
+  }
+
+  /* 首页问候语与统计改为上下排列，避免互相挤压 */
+  header.flex.items-start.justify-between {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  header.flex.items-start.justify-between > div:last-child {
+    gap: 20px !important;
+  }
+
+  /* 快捷入口 4 列 -> 2 列，恢复图标 + 标题 + 描述的完整信息 */
+  section.grid.grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* 所有弹窗不超过屏幕宽度，避免桌面固定宽度在竖屏溢出 */
+  [data-dialog-content] {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+  }
+
+  /* 歌曲列表：竖屏隐藏桌面表头与专辑列，行内已有标题/歌手/时长 */
+  .song-list-header {
+    display: none !important;
+  }
+
+  div[data-song-item] > div.flex-1.min-w-0.truncate {
+    display: none;
+  }
+
+  div[data-song-item] > div.flex-1.min-w-0.flex.items-center.gap-3 {
+    gap: 10px;
+  }
+
+  /* 搜索页：标题与平台切换分行，避免关键词被压成 0 宽 */
+  div.flex.flex-col.h-full > div.shrink-0.px-5.pb-2 > div.mt-2.mb-4 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  div.flex.flex-col.h-full > div.shrink-0.px-5.pb-2 > div.mt-2.mb-4 > h1 {
+    width: 100%;
+  }
+
+  div.flex.flex-col.h-full > div.shrink-0.px-5.pb-2 > div.mt-2.mb-4 > h1 > span:first-child {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
+  }
+
+  div.flex.flex-col.h-full > div.shrink-0.px-5.pb-2 > div.mt-2.mb-4 > div.shrink-0 {
+    width: 100%;
+  }
+
+  div.flex.flex-col.h-full > div.shrink-0.px-5.pb-2 > div.mt-2.mb-4 > div.shrink-0 > div {
+    width: 100% !important;
+  }
+
+  /* 我喜欢的音乐：播放/搜索/本地-在线在竖屏下拆成两行，避免按钮被压成竖排 */
+  .liked-header {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .liked-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .liked-actions > div:first-child {
+    width: 100% !important;
+    flex-wrap: wrap;
+  }
+
+  .liked-actions > div:first-child button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .liked-actions > div:last-child {
+    width: 100% !important;
+    flex-wrap: nowrap;
+    gap: 10px !important;
+  }
+
+  .liked-actions > div:last-child > div:first-child {
+    width: auto !important;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .liked-actions > div:last-child > div.w-48 {
+    width: 150px !important;
+    flex: 0 0 150px;
+  }
+
+  /* 统计页：桌面是 300px + 自适应两栏，竖屏改为单栏，避免右侧播放时段被压成一条 */
+  .stats-heatmap-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .stats-heatmap-grid > * {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* 音乐库：播放/刷新/更多 + 搜索保持一行，按钮文案不竖排 */
+  .library-header {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .library-actions {
+    gap: 10px !important;
+  }
+
+  .library-actions button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .library-actions > [data-search-input] {
+    width: auto !important;
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+
+  /* 音乐库行有「时长 + 文件大小」两列，竖屏隐藏大小列，给标题留出宽度 */
+  div[data-song-item] {
+    gap: 8px !important;
+    padding-right: 12px !important;
+  }
+
+  div[data-song-item] > div.w-16 + div.w-16 {
+    display: none !important;
+  }
+
+  div[data-song-item] > div.flex-1.min-w-0.flex.items-center.gap-3 {
+    gap: 8px !important;
+  }
+
+  /* 云盘：标题统计换行，播放/上传与搜索分开两行 */
+  .cloud-header {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .cloud-header > div.flex.items-center.justify-between.mt-2.mb-4 {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .cloud-header > div.flex.items-center.justify-between.mt-2.mb-4 > div.flex.items-baseline {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .cloud-stats {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px 14px !important;
+  }
+
+  .cloud-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .cloud-actions > div:first-child {
+    width: 100% !important;
+    flex-wrap: wrap;
+  }
+
+  .cloud-actions button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cloud-actions > [data-search-input] {
+    width: 100% !important;
+    flex: none;
+  }
+
+  /* 下载管理：三个状态 Tab 与“清空已完成”分行，避免按钮被截断 */
+  .download-header {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+
+  .download-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+
+  .download-tabs {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .download-actions > div:last-child {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .download-actions button {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* 继续聆听 / 列表型三列卡片改为单列，避免标题被截成省略号 */
+  section.grid.grid-cols-3 {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+
+  section.flex.flex-col.gap-3 > div.grid.grid-cols-3 {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+
+  /* 首页 Hero：缩小封面、收紧内边距，让标题和按钮有足够宽度 */
+  .min-h-40 .size-32 {
+    width: 84px !important;
+    height: 84px !important;
+  }
+
+  .min-h-40 > .flex.items-stretch {
+    gap: 12px !important;
+    padding: 12px !important;
+  }
+
+  /* Hero 标题允许两行，竖屏下不把曲名截成「T…」 */
+  .min-h-40 h2.truncate {
+    white-space: normal !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* 设置弹窗：桌面是「左栏 + 右内容」两栏，窄屏改为整屏 + 顶部横向分类栏 */
+  [data-dialog-content]:has(div.w-70) {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    top: 0 !important;
+    left: 0 !important;
+    transform: none !important;
+    border-radius: 0 !important;
+  }
+
+  [data-dialog-content]:has(div.w-70) > div.flex-1 {
+    overflow: hidden !important;
+    padding: 0 !important;
+  }
+
+  [data-dialog-content]:has(div.w-70) div.flex.h-full.overflow-hidden {
+    flex-direction: column !important;
+  }
+
+  [data-dialog-content] div.w-70 {
+    width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 52px 8px 10px !important;
+  }
+
+  /* 关闭按钮压在横向分类栏上方，保持可见可点 */
+  [data-dialog-content]:has(div.w-70) > button.absolute {
+    z-index: 20 !important;
+  }
+
+  [data-dialog-content] div.w-70 > h2,
+  [data-dialog-content] div.w-70 > p,
+  [data-dialog-content] div.w-70 > div.mt-auto {
+    display: none !important;
+  }
+
+  /* 搜索框收成顶部一条窄输入框 */
+  [data-dialog-content] div.w-70 > div.mb-4 {
+    flex: 0 0 150px !important;
+    width: 150px !important;
+    margin: 0 !important;
+  }
+
+  [data-dialog-content] div.w-70 > div.flex-1 {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  [data-dialog-content] div.w-70 nav.flex-col {
+    flex-direction: row !important;
+    gap: 4px !important;
+  }
+
+  [data-dialog-content] div.w-70 nav > * {
+    flex: 0 0 auto;
+  }
+
+  [data-dialog-content] div.w-70 nav .flex-1 {
+    flex: 0 0 auto !important;
+  }
+
+  [data-dialog-content] div.w-70 + div {
+    padding: 16px !important;
+  }
+
+  /* 底部播放条：窄屏只保留「控制键 + 当前歌曲」，工具栏收进全屏播放器 */
+  .h-20.bg-surface-panel .relative.flex.items-center.h-full.px-4 {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 8px !important;
+  }
+
+  .h-20.bg-surface-panel .relative.flex.items-center.h-full.px-4 > div.shrink-0:last-child {
+    display: none !important;
+  }
+
+  /* 手机底部播放条横向空间有限：只留上一首 / 播放 / 下一首，给标题更多宽度 */
+  .player-bar .player-controls > button:first-child,
+  .player-bar .player-controls > button:last-child {
+    display: none !important;
+  }
+
+  /* 歌曲列表：窄屏隐藏序号、专辑、收藏与文件大小列，把宽度让给标题 */
+  .song-list-header-index,
+  .song-list-header-album,
+  .song-list-header-actions,
+  .song-list-header-size,
+  .song-row-index,
+  .song-row-album,
+  .song-row-fav,
+  .song-row-size {
+    display: none !important;
+  }
+
+  .song-list-header-duration,
+  .song-row-duration {
+    width: 48px !important;
+    font-size: 12px !important;
+  }
+
+  [data-song-item] {
+    gap: 8px !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  [data-song-item] .song-row-info {
+    gap: 8px !important;
+  }
+
+  /* 歌单详情头部：缩小封面，标题可换行，操作栏与搜索框分行 */
+  .collection-header {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .collection-head {
+    gap: 12px !important;
+  }
+
+  .collection-cover {
+    width: 88px !important;
+    height: 88px !important;
+  }
+
+  .collection-title {
+    font-size: 20px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 2 !important;
+  }
+
+  .collection-meta {
+    flex-wrap: wrap !important;
+    row-gap: 5px !important;
+    font-size: 12px !important;
+  }
+
+  .collection-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+  }
+
+  .collection-action-buttons {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .collection-action-buttons > * {
+    flex-shrink: 0;
+  }
+
+  .collection-search {
+    width: 100% !important;
+  }
+
+  /* 手机外壳：取消桌面侧栏后，内容区给底部导航和浮岛播放条留白 */
+  .mobile-main-content {
+    padding-bottom: calc(52px + env(safe-area-inset-bottom) + 64px + 22px) !important;
+  }
+
+  /* 已有播放条时，主体区域直接截止到播放条上沿，避免底部留出整块黑色空白 */
+  .player-shell.mobile-has-player-bar > .flex-1 {
+    margin-bottom: calc(126px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .player-shell.mobile-has-player-bar main.mobile-main-content {
+    padding-bottom: 8px !important;
+  }
+
+  /* 迷你播放条贴在底部导航上方，宽度随屏幕而不是桌面内容区 */
+  .mobile-player-bar {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: calc(52px + env(safe-area-inset-bottom) + 10px) !important;
+    padding: 0 12px !important;
+    z-index: 55 !important;
+  }
+
+  .mobile-player-inner {
+    width: 100% !important;
+    max-width: none !important;
+    height: 64px !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.28) !important;
+  }
+
+  .mobile-player-inner .player-bar {
+    gap: 8px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  /* 迷你条改为「封面/标题在左、控制在右」，与旧版浮岛播放条一致 */
+  .mobile-player-inner .player-bar > .player-controls {
+    order: 3;
+    margin-left: auto;
+  }
+
+  .mobile-player-inner .player-bar > div.flex-col {
+    order: 1;
+  }
+
+  /* 手机头部：Logo、返回、搜索、头像、设置、菜单压在一行 */
+  .mobile-logo {
+    margin-right: -2px;
+  }
+
+  header.h-16 {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .nav-header-left {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .nav-search-root {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .nav-search-trigger {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    padding-left: 13px !important;
+    padding-right: 10px !important;
+    justify-content: flex-start !important;
+  }
+
+  .nav-search-placeholder {
+    display: block !important;
+    font-size: 13px !important;
+  }
+}

@@ -1,0 +1,1 @@
+import{t as e}from"./settings-BKATAoi8.js";import{t}from"./media-CkGROQ8q.js";import{G as n}from"./dist-BI34Qism.js";var r=112,i=()=>{let i=e(),a=t();return{isFloatingBar:n(()=>i.appearance.layoutMode===`floating`&&!!a.track),PLAYER_BAR_GAP:r}};export{i as t};

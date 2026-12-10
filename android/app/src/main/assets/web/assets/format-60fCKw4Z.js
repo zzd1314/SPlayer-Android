@@ -1,0 +1,1 @@
+var e=e=>e<1024?`${e} B`:e<1048576?`${(e/1024).toFixed(1)} KB`:e<0x40000000?`${(e/1048576).toFixed(1)} MB`:`${(e/0x40000000).toFixed(1)} GB`,t=(e,t)=>{if(e==null||!Number.isFinite(e))return``;try{return new Intl.NumberFormat(t,{notation:`compact`,maximumFractionDigits:1}).format(e)}catch{return String(e)}};export{e as n,t};

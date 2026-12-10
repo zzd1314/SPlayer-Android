@@ -1,0 +1,28 @@
+# 构建产物
+android/app/build/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/local.properties
+web/dist/
+web/dist2/
+web/node_modules/
+web/.vite/
+
+# 交付产物（APK 通过 GitHub Releases 发布，不进入仓库）
+dist/
+*.apk
+*.aab
+
+# 本地环境与签名文件
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+
+# 本地临时工具链（可删除）
+.toolchain/
+
+# 原仓库快照（仅分析用）
+_upstream/
