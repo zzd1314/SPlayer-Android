@@ -4,6 +4,7 @@
  */
 import { installAndroidApi } from "./android-api";
 import { initPluginRuntime } from "./plugin-runtime";
+import { installUiLayout } from "./ui-layout";
 import "./android.css";
 import "./mobile-theme.css";
 
@@ -14,6 +15,9 @@ if (!window.SPlayerAndroid) {
 }
 
 installAndroidApi();
+
+// 可视化调节器保存的页面/断点样式，在建应用前先注入
+installUiLayout();
 
 // 插件运行时在后台装载，避免拖慢首屏
 void initPluginRuntime().catch((error) => console.warn("[plugin] 初始化失败", error));

@@ -32,13 +32,14 @@ const go = (path: string): void => {
 </script>
 
 <template>
-  <nav class="mobile-tab-bar" aria-label="主导航">
+  <nav class="mobile-tab-bar" aria-label="主导航" data-ui="mobile-tab-bar">
     <button
       v-for="tab in tabs"
       :key="tab.key"
       type="button"
       class="mobile-tab-item"
       :class="{ active: activeKey === tab.key }"
+      :data-ui="`tab-${tab.key}`"
       @click="go(tab.path)"
     >
       <component :is="tab.icon" class="size-[19px]" />

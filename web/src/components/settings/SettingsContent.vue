@@ -81,9 +81,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="settings-shell flex h-full overflow-hidden">
+  <div class="settings-shell flex h-full overflow-hidden" data-ui="settings-shell">
     <!-- 左侧 -->
-    <div class="settings-side w-70 shrink-0 flex flex-col bg-surface-panel p-5">
+    <div class="settings-side w-70 shrink-0 flex flex-col bg-surface-panel p-5" data-ui="settings-side">
       <h2 class="text-2xl font-bold mb-1 px-1">{{ t("settings.title") }}</h2>
       <p class="text-sm text-on-surface-variant/80 mb-5 px-1">{{ t("settings.subtitle") }}</p>
 
@@ -124,6 +124,7 @@ onMounted(() => {
     <div
       ref="scrollRef"
       class="settings-content flex-1 overflow-y-auto [scrollbar-gutter:stable] bg-surface py-6 px-8"
+      data-ui="settings-content"
     >
       <div v-if="activeCategory" :key="activeCategory.id" class="animate-fade-in">
         <component

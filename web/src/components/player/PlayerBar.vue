@@ -49,7 +49,11 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
 
 <template>
   <!-- 浮动模式与窄窗口紧凑布局 -->
-  <div v-if="useCompactLayout" class="player-bar relative flex items-center h-full px-4 gap-4 min-w-0">
+  <div
+    v-if="useCompactLayout"
+    class="player-bar relative flex items-center h-full px-4 gap-4 min-w-0"
+    data-ui="mini-player"
+  >
     <PlayerControls compact />
     <div class="flex flex-col flex-1 min-w-0 gap-1 pt-2 pb-1">
       <div class="flex items-center gap-2 min-w-0">
@@ -121,7 +125,7 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
     </div>
   </div>
   <!-- 默认模式 -->
-  <div v-else class="relative h-full">
+  <div v-else class="relative h-full" data-ui="player-bar-content">
     <div class="absolute left-0 right-0 top-0 -translate-y-1/2 z-10">
       <SSlider
         :model-value="position"

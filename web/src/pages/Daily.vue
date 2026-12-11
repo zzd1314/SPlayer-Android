@@ -116,7 +116,7 @@ watch(
 </script>
 
 <template>
-  <div class="flex h-full flex-col">
+  <div class="flex h-full flex-col" data-ui="daily-page">
     <!-- 顶栏 -->
     <div class="shrink-0 px-5 pt-2 pb-3">
       <div class="flex items-center gap-5">

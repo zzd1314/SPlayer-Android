@@ -1,0 +1,2364 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SPlayer UI 布局调节器</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0c10;
+        --panel: #12141a;
+        --panel-2: #171a21;
+        --panel-3: #1d2029;
+        --line: rgba(255, 255, 255, 0.075);
+        --line-strong: rgba(255, 255, 255, 0.14);
+        --text: #eef0f4;
+        --muted: #8b91a0;
+        --muted-2: #606674;
+        --accent: #fe7971;
+        --accent-strong: #ff938c;
+        --accent-soft: rgba(254, 121, 113, 0.12);
+        --green: #7fd8a8;
+        --yellow: #f7c873;
+        --danger: #ff7b7b;
+        --radius: 12px;
+        --shadow: 0 18px 50px rgba(0, 0, 0, 0.4);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      .tuner {
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ── 顶栏 ─────────────────────────────────────────── */
+      .topbar {
+        position: relative;
+        z-index: 20;
+        height: 62px;
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(18, 20, 26, 0.88);
+        backdrop-filter: blur(18px);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 196px;
+      }
+
+      .brand-mark {
+        width: 31px;
+        height: 31px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: linear-gradient(140deg, var(--accent), #ffb36b);
+        color: #21100f;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        box-shadow: 0 8px 22px rgba(254, 121, 113, 0.22);
+      }
+
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+      }
+
+      .brand-text strong {
+        font-size: 13px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+      }
+
+      .brand-text span {
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+      }
+
+      .topbar-main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .device-switch {
+        display: flex;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--panel-2);
+      }
+
+      .device-switch button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 29px;
+        padding: 0 11px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 11px;
+        cursor: pointer;
+        transition:
+          background 160ms ease,
+          color 160ms ease;
+      }
+
+      .device-switch button small {
+        color: var(--muted-2);
+        font-size: 9px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .device-switch button.is-active {
+        background: var(--panel-3);
+        color: var(--text);
+        box-shadow: inset 0 0 0 1px var(--line);
+      }
+
+      .device-switch button.is-active small {
+        color: var(--accent);
+      }
+
+      .page-picker {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 10px;
+        white-space: nowrap;
+      }
+
+      .page-picker select {
+        width: 138px;
+        height: 35px;
+        padding: 0 28px 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 11px;
+        outline: none;
+        cursor: pointer;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        position: relative;
+      }
+
+      .tool-btn,
+      .icon-btn,
+      .primary-btn,
+      .mini-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        cursor: pointer;
+        transition:
+          background 160ms ease,
+          border-color 160ms ease,
+          color 160ms ease,
+          transform 160ms ease;
+      }
+
+      .tool-btn {
+        height: 33px;
+        padding: 0 10px;
+        border-color: var(--line);
+        border-radius: 9px;
+        background: var(--panel-2);
+        color: var(--muted);
+        font-size: 10px;
+        white-space: nowrap;
+      }
+
+      .tool-btn:hover,
+      .tool-btn.is-active {
+        border-color: var(--line-strong);
+        color: var(--text);
+      }
+
+      .tool-btn.is-active {
+        background: var(--accent-soft);
+        border-color: rgba(254, 121, 113, 0.28);
+        color: var(--accent-strong);
+      }
+
+      .icon-btn {
+        width: 31px;
+        height: 31px;
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        color: var(--muted);
+        font-size: 16px;
+      }
+
+      .icon-btn:hover {
+        background: var(--panel-3);
+        color: var(--text);
+      }
+
+      .icon-btn:disabled {
+        opacity: 0.28;
+        cursor: default;
+      }
+
+      .primary-btn {
+        height: 33px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        flex: none;
+        padding: 0 12px;
+        border-radius: 9px;
+        background: var(--accent);
+        color: #24100f;
+        font-size: 11px;
+        font-weight: 650;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px rgba(254, 121, 113, 0.18);
+      }
+
+      .primary-btn:hover {
+        background: var(--accent-strong);
+      }
+
+      .primary-btn:active {
+        transform: translateY(1px);
+      }
+
+      .save-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(36, 16, 15, 0.5);
+      }
+
+      .primary-btn.is-dirty .save-dot {
+        background: #ffd7d3;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12);
+      }
+
+      .divider {
+        width: 1px;
+        height: 18px;
+        margin: 0 2px;
+        background: var(--line);
+      }
+
+      .menu {
+        position: absolute;
+        top: 40px;
+        right: 0;
+        z-index: 30;
+        width: 160px;
+        padding: 5px;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        background: #1a1d25;
+        box-shadow: var(--shadow);
+      }
+
+      .menu button {
+        width: 100%;
+        height: 30px;
+        padding: 0 9px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        text-align: left;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .menu button:hover {
+        background: var(--panel-3);
+        color: var(--text);
+      }
+
+      .menu button.danger:hover {
+        background: rgba(255, 123, 123, 0.1);
+        color: var(--danger);
+      }
+
+      /* ── 三栏工作区 ───────────────────────────────────── */
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 206px minmax(0, 1fr) 288px;
+      }
+
+      .sidebar,
+      .inspector {
+        min-height: 0;
+        background: var(--panel);
+      }
+
+      .sidebar {
+        overflow-y: auto;
+        padding: 16px 12px;
+        border-right: 1px solid var(--line);
+      }
+
+      .sidebar section + section {
+        margin-top: 24px;
+      }
+
+      .section-title {
+        color: var(--muted-2);
+        font-size: 9px;
+        font-weight: 650;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .page-list {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        margin-top: 9px;
+      }
+
+      .page-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        height: 34px;
+        padding: 0 9px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        text-align: left;
+        font-size: 11px;
+        cursor: pointer;
+        transition:
+          background 160ms ease,
+          color 160ms ease,
+          border-color 160ms ease;
+      }
+
+      .page-item:hover {
+        background: var(--panel-2);
+        color: var(--text);
+      }
+
+      .page-item.is-active {
+        border-color: rgba(254, 121, 113, 0.2);
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+      }
+
+      .page-icon {
+        width: 18px;
+        color: var(--muted-2);
+        font-size: 13px;
+        text-align: center;
+      }
+
+      .page-item.is-active .page-icon {
+        color: var(--accent);
+      }
+
+      .page-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .page-count {
+        min-width: 16px;
+        color: var(--muted-2);
+        font-size: 9px;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      .page-item.is-active .page-count {
+        color: var(--accent);
+      }
+
+      .page-divider {
+        height: 1px;
+        margin: 9px 4px;
+        background: var(--line);
+      }
+
+      .pick-help {
+        margin-top: 9px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--panel-2);
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.6;
+      }
+
+      .pick-help b {
+        color: var(--text);
+        font-weight: 550;
+      }
+
+      .sidebar-note {
+        margin-top: 22px;
+        padding: 10px;
+        border-left: 2px solid rgba(254, 121, 113, 0.35);
+        color: var(--muted-2);
+        font-size: 10px;
+        line-height: 1.65;
+      }
+
+      /* ── 舞台 ─────────────────────────────────────────── */
+      .stage {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background:
+          radial-gradient(80% 55% at 50% 0%, rgba(254, 121, 113, 0.08), transparent 62%),
+          radial-gradient(70% 60% at 100% 100%, rgba(92, 122, 255, 0.06), transparent 60%),
+          #0d0f14;
+      }
+
+      .stage-bar,
+      .stage-foot {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 18px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .stage-bar {
+        height: 43px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .stage-bar strong {
+        color: var(--text);
+        font-weight: 550;
+      }
+
+      .stage-bar .dot {
+        margin: 0 7px;
+        color: var(--muted-2);
+      }
+
+      .stage-size {
+        color: var(--muted-2);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.03em;
+      }
+
+      .stage-canvas {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 16px;
+      }
+
+      .device-wrap {
+        position: relative;
+        flex: none;
+      }
+
+      .device-frame {
+        position: relative;
+        overflow: hidden;
+        background: #050609;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow:
+          0 40px 100px rgba(0, 0, 0, 0.55),
+          0 0 0 8px #111318,
+          0 0 0 9px rgba(255, 255, 255, 0.06);
+        transform-origin: top left;
+        transition:
+          width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          height 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+          border-radius 220ms ease;
+      }
+
+      .device-screen {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #101014;
+      }
+
+      .device-screen iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #101014;
+      }
+
+      .stage-foot {
+        height: 36px;
+        border-top: 1px solid var(--line);
+        color: var(--muted-2);
+      }
+
+      .stage-foot #save-state {
+        flex: none;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .stage-foot #save-state.is-dirty {
+        color: var(--yellow);
+      }
+
+      .stage-foot #save-state.is-saved {
+        color: var(--green);
+      }
+
+      /* ── 属性面板 ─────────────────────────────────────── */
+      .inspector {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border-left: 1px solid var(--line);
+      }
+
+      .inspector-head {
+        flex: none;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 16px 15px 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .selected-label {
+        max-width: 220px;
+        margin-top: 6px;
+        overflow: hidden;
+        color: var(--text);
+        font-size: 11px;
+        line-height: 1.4;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .breadcrumb {
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+        min-height: 0;
+        padding: 9px 15px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .breadcrumb:empty {
+        display: none;
+      }
+
+      .breadcrumb button {
+        max-width: 118px;
+        overflow: hidden;
+        padding: 2px 5px;
+        border: 1px solid transparent;
+        border-radius: 5px;
+        background: var(--panel-2);
+        color: var(--muted);
+        font-size: 9px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .breadcrumb button:hover {
+        border-color: var(--line-strong);
+        color: var(--text);
+      }
+
+      .breadcrumb button:last-child {
+        border-color: rgba(254, 121, 113, 0.25);
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+      }
+
+      .empty {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 28px;
+        color: var(--muted-2);
+        text-align: center;
+      }
+
+      .empty-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        margin-bottom: 14px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: var(--panel-2);
+        color: var(--muted);
+        font-size: 20px;
+      }
+
+      .empty p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .empty span {
+        max-width: 190px;
+        margin-top: 7px;
+        font-size: 10px;
+        line-height: 1.65;
+      }
+
+      #inspector-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 12px 15px 20px;
+      }
+
+      .selection-tools {
+        display: flex;
+        gap: 6px;
+        padding-bottom: 12px;
+      }
+
+      .mini-btn {
+        height: 26px;
+        padding: 0 8px;
+        border-color: var(--line);
+        border-radius: 7px;
+        background: var(--panel-2);
+        color: var(--muted);
+        font-size: 9px;
+      }
+
+      .mini-btn:hover {
+        border-color: var(--line-strong);
+        color: var(--text);
+      }
+
+      .prop-group {
+        padding: 13px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .prop-title {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 9px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 550;
+      }
+
+      .prop-title span {
+        color: var(--muted-2);
+        font-size: 8px;
+        font-weight: 400;
+        letter-spacing: 0.05em;
+      }
+
+      .prop-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+
+      .prop-grid label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        color: var(--muted-2);
+        font-size: 9px;
+      }
+
+      .prop-grid input {
+        width: 100%;
+        height: 30px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        outline: none;
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        transition:
+          border-color 150ms ease,
+          background 150ms ease;
+      }
+
+      .prop-grid input::placeholder {
+        color: var(--muted-2);
+      }
+
+      .prop-grid input:focus {
+        border-color: rgba(254, 121, 113, 0.5);
+        background: #1b1e26;
+        box-shadow: 0 0 0 3px rgba(254, 121, 113, 0.08);
+      }
+
+      .prop-grid input::-webkit-outer-spin-button,
+      .prop-grid input::-webkit-inner-spin-button {
+        margin: 0;
+        -webkit-appearance: none;
+      }
+
+      .override-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .override-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 29px;
+        padding: 4px 5px 4px 8px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--panel-2);
+      }
+
+      .override-row button:first-child {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 9px;
+        text-align: left;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .override-row button:first-child:hover {
+        color: var(--text);
+      }
+
+      .override-row .remove {
+        flex: none;
+        width: 19px;
+        height: 19px;
+        border: 0;
+        border-radius: 5px;
+        background: transparent;
+        color: var(--muted-2);
+        cursor: pointer;
+      }
+
+      .override-row .remove:hover {
+        background: rgba(255, 123, 123, 0.1);
+        color: var(--danger);
+      }
+
+      .override-empty {
+        padding: 8px 0;
+        color: var(--muted-2);
+        font-size: 9px;
+        line-height: 1.6;
+      }
+
+      /* ── Toast ────────────────────────────────────────── */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 54px;
+        z-index: 100;
+        max-width: min(420px, calc(100vw - 40px));
+        padding: 9px 13px;
+        border: 1px solid var(--line-strong);
+        border-radius: 9px;
+        background: rgba(26, 29, 37, 0.95);
+        color: var(--text);
+        font-size: 11px;
+        box-shadow: var(--shadow);
+        transform: translateX(-50%);
+        backdrop-filter: blur(16px);
+      }
+
+      .toast.is-error {
+        border-color: rgba(255, 123, 123, 0.35);
+        color: #ffc4c4;
+      }
+
+      .toast.is-success {
+        border-color: rgba(127, 216, 168, 0.3);
+        color: #c9f4dc;
+      }
+
+      @media (max-width: 1220px) {
+        .workspace {
+          grid-template-columns: 176px minmax(0, 1fr) 260px;
+        }
+
+        .brand {
+          min-width: 160px;
+        }
+
+        .brand-text span {
+          display: none;
+        }
+
+        .tool-btn {
+          padding: 0 8px;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .sidebar {
+          display: none;
+        }
+
+        .workspace {
+          grid-template-columns: minmax(0, 1fr) 260px;
+        }
+
+        .page-picker span {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="tuner">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">S</div>
+          <div class="brand-text">
+            <strong>UI 布局调节器</strong>
+            <span>SPLAYER NEXT · ANDROID</span>
+          </div>
+        </div>
+
+        <div class="topbar-main">
+          <div class="device-switch" id="device-switch">
+            <button type="button" data-device="phone" class="is-active">手机 <small>390</small></button>
+            <button type="button" data-device="tablet">平板 <small>834</small></button>
+          </div>
+          <label class="page-picker">
+            <span>页面</span>
+            <select id="page-select"></select>
+          </label>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" id="pick-mode" class="tool-btn" title="组件模式优先选按钮/卡片，精细模式选到最内层元素">
+            组件
+          </button>
+          <button type="button" id="interaction" class="tool-btn" title="切换后可以直接操作预览里的应用">
+            交互预览
+          </button>
+          <div class="divider"></div>
+          <button type="button" id="undo" class="icon-btn" title="撤销 Ctrl/Cmd+Z">↶</button>
+          <button type="button" id="redo" class="icon-btn" title="重做 Ctrl/Cmd+Shift+Z">↷</button>
+          <button type="button" id="save" class="primary-btn">
+            <span class="save-dot"></span>
+            保存到项目
+          </button>
+          <button type="button" id="more" class="icon-btn" title="更多">⋯</button>
+          <div class="menu" id="more-menu" hidden>
+            <button type="button" id="export">导出 JSON</button>
+            <button type="button" id="import">导入 JSON</button>
+            <button type="button" id="reset-page">重置本页</button>
+            <button type="button" id="reset-all" class="danger">清空全部</button>
+          </div>
+          <input id="file-input" type="file" accept="application/json,.json" hidden />
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar">
+          <section>
+            <div class="section-title">页面</div>
+            <nav class="page-list" id="page-list"></nav>
+          </section>
+
+          <section>
+            <div class="section-title">选择方式</div>
+            <div class="pick-help">
+              <b>组件模式</b>：优先选中按钮、卡片、播放条等完整组件。<br />
+              <b>精细模式</b>：选中鼠标下的最内层元素，适合改单行文字或图标。<br />
+              选中后拖动选框移动，拖四角缩放；方向键可微调位置。
+            </div>
+          </section>
+
+          <div class="sidebar-note">
+            保存会写入 <code>web/src/platform/ui-layout-overrides.json</code>，构建时随渲染层一起打包。
+          </div>
+        </aside>
+
+        <section class="stage">
+          <div class="stage-bar">
+            <div>
+              <strong id="stage-page">首页</strong>
+              <span class="dot">·</span>
+              <span id="stage-surface">页面</span>
+              <span class="dot">·</span>
+              <span id="stage-device">手机</span>
+            </div>
+            <div class="stage-size" id="stage-size">390 × 844</div>
+          </div>
+
+          <div class="stage-canvas" id="stage-canvas">
+            <div class="device-wrap" id="device-wrap">
+              <div class="device-frame" id="device-frame">
+                <div class="device-screen" id="device-screen">
+                  <iframe id="preview" src="./index.html?ui-tuner=1#/" title="SPlayer 预览"></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-foot">
+            <span id="status-text">在预览中点击组件，拖动选框移动，拖角缩放</span>
+            <span id="save-state">未保存</span>
+          </div>
+        </section>
+
+        <aside class="inspector">
+          <div class="inspector-head">
+            <div>
+              <div class="section-title">属性</div>
+              <div class="selected-label" id="selected-label">未选择元素</div>
+            </div>
+            <button type="button" id="clear-selection" class="icon-btn" title="取消选择">×</button>
+          </div>
+
+          <div class="breadcrumb" id="breadcrumb"></div>
+
+          <div class="empty" id="inspector-empty">
+            <div class="empty-icon">⌖</div>
+            <p>点击预览里的按钮或组件</p>
+            <span>选中后可以拖动移动、拖角缩放，或在下方输入精确数值。</span>
+          </div>
+
+          <div id="inspector-body" hidden>
+            <div class="selection-tools">
+              <button type="button" id="select-parent" class="mini-btn">选父级</button>
+              <button type="button" id="reset-element" class="mini-btn">重置此元素</button>
+            </div>
+
+            <section class="prop-group">
+              <div class="prop-title">尺寸 <span>px</span></div>
+              <div class="prop-grid">
+                <label>宽<input id="prop-width" type="number" step="1" placeholder="auto" /></label>
+                <label>高<input id="prop-height" type="number" step="1" placeholder="auto" /></label>
+              </div>
+            </section>
+
+            <section class="prop-group">
+              <div class="prop-title">位置 <span>translate px</span></div>
+              <div class="prop-grid">
+                <label>X<input id="prop-x" type="number" step="1" placeholder="0" /></label>
+                <label>Y<input id="prop-y" type="number" step="1" placeholder="0" /></label>
+              </div>
+            </section>
+
+            <section class="prop-group">
+              <div class="prop-title">排版 <span>px</span></div>
+              <div class="prop-grid">
+                <label>字号<input id="prop-font-size" type="number" step="0.5" min="1" placeholder="继承" /></label>
+                <label>圆角<input id="prop-border-radius" type="number" step="1" min="0" placeholder="0" /></label>
+                <label>内边距<input id="prop-padding" type="number" step="1" min="0" placeholder="当前" /></label>
+                <label>外边距<input id="prop-margin" type="number" step="1" placeholder="当前" /></label>
+                <label>间距<input id="prop-gap" type="number" step="1" min="0" placeholder="当前" /></label>
+              </div>
+            </section>
+
+            <section class="prop-group">
+              <div class="prop-title">本页覆盖 <span id="override-count">0</span></div>
+              <div class="override-list" id="override-list"></div>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        const STORAGE_KEY = "splayer:ui-layout-overrides";
+        const DEVICES = {
+          phone: { label: "手机", width: 390, height: 844, radius: 42 },
+          tablet: { label: "平板", width: 834, height: 1112, radius: 26 },
+        };
+        const PAGES = [
+          { key: "home", label: "首页", icon: "⌂", path: "/" },
+          { key: "search", label: "搜索", icon: "⌕", path: "/search" },
+          { key: "library", label: "音乐库", icon: "♫", path: "/library" },
+          { key: "liked", label: "我喜欢", icon: "♥", path: "/liked" },
+          { key: "favorites", label: "收藏", icon: "★", path: "/favorites" },
+          { key: "history", label: "最近", icon: "↺", path: "/history" },
+          { key: "download", label: "下载", icon: "↓", path: "/download" },
+          { key: "daily", label: "每日推荐", icon: "☀", path: "/daily" },
+          { key: "cloud", label: "云盘", icon: "☁", path: "/cloud" },
+          { key: "folders", label: "文件夹", icon: "▤", path: "/folders" },
+          { key: "stats", label: "统计", icon: "▥", path: "/stats" },
+          { key: "__divider__" },
+          { key: "settings", label: "设置弹窗", icon: "⚙", surface: "settings" },
+          { key: "player", label: "全屏播放器", icon: "▶", surface: "player" },
+        ];
+        const ALLOWED_PROPS = new Set([
+          "width",
+          "height",
+          "translate",
+          "padding",
+          "margin",
+          "gap",
+          "font-size",
+          "border-radius",
+        ]);
+        const VALUE_PATTERN = /^-?\d+(?:\.\d+)?px(?: -?\d+(?:\.\d+)?px)?$/;
+
+        const $ = (selector) => document.querySelector(selector);
+        const refs = {
+          deviceSwitch: $("#device-switch"),
+          pageSelect: $("#page-select"),
+          pageList: $("#page-list"),
+          pickMode: $("#pick-mode"),
+          interaction: $("#interaction"),
+          undo: $("#undo"),
+          redo: $("#redo"),
+          save: $("#save"),
+          more: $("#more"),
+          moreMenu: $("#more-menu"),
+          export: $("#export"),
+          import: $("#import"),
+          resetPage: $("#reset-page"),
+          resetAll: $("#reset-all"),
+          fileInput: $("#file-input"),
+          stagePage: $("#stage-page"),
+          stageSurface: $("#stage-surface"),
+          stageDevice: $("#stage-device"),
+          stageSize: $("#stage-size"),
+          status: $("#status-text"),
+          saveState: $("#save-state"),
+          preview: $("#preview"),
+          stageCanvas: $("#stage-canvas"),
+          deviceWrap: $("#device-wrap"),
+          deviceFrame: $("#device-frame"),
+          deviceScreen: $("#device-screen"),
+          selectedLabel: $("#selected-label"),
+          breadcrumb: $("#breadcrumb"),
+          empty: $("#inspector-empty"),
+          body: $("#inspector-body"),
+          clearSelection: $("#clear-selection"),
+          selectParent: $("#select-parent"),
+          resetElement: $("#reset-element"),
+          overrideCount: $("#override-count"),
+          overrideList: $("#override-list"),
+          toast: $("#toast"),
+          fields: {
+            width: $("#prop-width"),
+            height: $("#prop-height"),
+            x: $("#prop-x"),
+            y: $("#prop-y"),
+            fontSize: $("#prop-font-size"),
+            radius: $("#prop-border-radius"),
+            padding: $("#prop-padding"),
+            margin: $("#prop-margin"),
+            gap: $("#prop-gap"),
+          },
+        };
+
+        const state = {
+          device: "phone",
+          page: "home",
+          surface: "page",
+          overrides: [],
+          selected: null,
+          selector: "",
+          label: "",
+          pickMode: "component",
+          interaction: false,
+          history: [],
+          historyIndex: -1,
+          dirty: false,
+          savedAt: null,
+          loadedFromProject: false,
+          drag: null,
+          toastTimer: 0,
+        };
+
+        let overlay = null;
+        let frameDoc = null;
+        let frameWindow = null;
+        let syncTimer = 0;
+
+        const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+        const round = (value) => Math.round(value * 10) / 10;
+        const clone = (value) => JSON.parse(JSON.stringify(value));
+        const pretty = (node) => {
+          const tag = node.tagName ? node.tagName.toLowerCase() : "element";
+          const ui = node.dataset && node.dataset.ui;
+          const aria = node.getAttribute && node.getAttribute("aria-label");
+          const text = (node.innerText || "").replace(/\s+/g, " ").trim();
+          return [tag, ui ? "[" + ui + "]" : "", aria ? "“" + aria + "”" : text ? "“" + text.slice(0, 24) + "”" : ""]
+            .filter(Boolean)
+            .join(" ");
+        };
+        const escapeAttr = (value) =>
+          String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        const cssEscape = (value) => {
+          if (window.CSS && typeof window.CSS.escape === "function") return window.CSS.escape(value);
+          return String(value).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
+        };
+
+        const normalize = (value) => {
+          const list = Array.isArray(value)
+            ? value
+            : value && typeof value === "object" && Array.isArray(value.overrides)
+              ? value.overrides
+              : [];
+          const result = [];
+          const seen = new Set();
+          for (const item of list) {
+            if (!item || typeof item !== "object") continue;
+            const page = String(item.page || "").trim().toLowerCase();
+            const mode = item.mode === "tablet" ? "tablet" : "phone";
+            const selector = String(item.selector || "").trim();
+            if (!/^[a-z0-9-]{1,48}$/.test(page)) continue;
+            if (!selector || selector.length > 500 || /[{};@<>]/.test(selector)) continue;
+            const props = {};
+            for (const [key, raw] of Object.entries(item.props || {})) {
+              if (!ALLOWED_PROPS.has(key) || typeof raw !== "string") continue;
+              const normalized = raw.trim();
+              if (VALUE_PATTERN.test(normalized)) props[key] = normalized;
+            }
+            if (!Object.keys(props).length) continue;
+            const key = page + "|" + mode + "|" + selector;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            result.push({
+              page,
+              mode,
+              selector,
+              label: typeof item.label === "string" ? item.label.slice(0, 80) : undefined,
+              props,
+            });
+          }
+          return result;
+        };
+
+        const payload = () => ({
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          overrides: state.overrides,
+        });
+
+        const keyOf = (page, mode, selector) => page + "|" + mode + "|" + selector;
+        const findOverride = (selector = state.selector, page = state.page, mode = state.device) =>
+          state.overrides.find(
+            (item) => item.page === page && item.mode === mode && item.selector === selector,
+          );
+
+        const writeLocal = () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload()));
+          } catch {
+            /* 浏览器的隐私模式可能禁用 localStorage，页面仍可导出 JSON */
+          }
+        };
+
+        const buildCss = (overrides) => {
+          const phone = [];
+          const tablet = [];
+          for (const item of overrides) {
+            const scope =
+              item.page === "settings" || item.page === "player"
+                ? 'html[data-ui-surface="' + item.page + '"]'
+                : 'html[data-ui-page="' + item.page + '"]';
+            const body = Object.entries(item.props)
+              .map(([property, value]) => property + ": " + value + " !important;")
+              .join(" ");
+            const rule = scope + " " + item.selector + " { " + body + " }";
+            (item.mode === "phone" ? phone : tablet).push(rule);
+          }
+          const blocks = [];
+          if (phone.length) blocks.push("@media (max-width: 640px) {\n" + phone.join("\n") + "\n}");
+          if (tablet.length) blocks.push("@media (min-width: 641px) {\n" + tablet.join("\n") + "\n}");
+          return blocks.join("\n");
+        };
+
+        const injectPreviewCss = () => {
+          if (!frameDoc) return;
+          let style = frameDoc.getElementById("__uit_preview_style");
+          if (!style) {
+            style = frameDoc.createElement("style");
+            style.id = "__uit_preview_style";
+            frameDoc.head.appendChild(style);
+          }
+          style.textContent = buildCss(state.overrides);
+          frameDoc.head.appendChild(style);
+        };
+
+        const applyOverrides = () => {
+          writeLocal();
+          if (frameWindow && typeof frameWindow.__splayerApplyUiLayout === "function") {
+            frameWindow.__splayerApplyUiLayout();
+          } else {
+            injectPreviewCss();
+          }
+        };
+
+        const commitState = () => {
+          const current = clone(state.overrides);
+          if (
+            state.historyIndex >= 0 &&
+            JSON.stringify(state.history[state.historyIndex]) === JSON.stringify(current)
+          ) {
+            updateUndoRedo();
+            return;
+          }
+          state.history = state.history.slice(0, state.historyIndex + 1);
+          state.history.push(current);
+          if (state.history.length > 60) state.history.shift();
+          state.historyIndex = state.history.length - 1;
+          updateUndoRedo();
+        };
+
+        const markDirty = () => {
+          state.dirty = true;
+          refs.save.classList.add("is-dirty");
+          setSaveState("未保存", "dirty");
+        };
+
+        const setSaveState = (text, kind) => {
+          refs.saveState.textContent = text;
+          refs.saveState.className = kind ? "is-" + kind : "";
+        };
+
+        const setStatus = (text) => {
+          refs.status.textContent = text;
+        };
+
+        const toast = (message, kind = "") => {
+          window.clearTimeout(state.toastTimer);
+          refs.toast.textContent = message;
+          refs.toast.className = "toast" + (kind ? " is-" + kind : "");
+          refs.toast.hidden = false;
+          state.toastTimer = window.setTimeout(() => {
+            refs.toast.hidden = true;
+          }, 2800);
+        };
+
+        const updateUndoRedo = () => {
+          refs.undo.disabled = state.historyIndex <= 0;
+          refs.redo.disabled = state.historyIndex >= state.history.length - 1;
+        };
+
+        const upsertOverride = (selector, props, label) => {
+          const index = state.overrides.findIndex(
+            (item) =>
+              item.page === state.page &&
+              item.mode === state.device &&
+              item.selector === selector,
+          );
+          const cleanProps = {};
+          for (const [key, value] of Object.entries(props)) {
+            if (ALLOWED_PROPS.has(key) && typeof value === "string" && VALUE_PATTERN.test(value)) {
+              cleanProps[key] = value;
+            }
+          }
+          if (!Object.keys(cleanProps).length) {
+            if (index >= 0) state.overrides.splice(index, 1);
+          } else if (index >= 0) {
+            state.overrides[index] = {
+              ...state.overrides[index],
+              label: label || state.overrides[index].label,
+              props: cleanProps,
+            };
+          } else {
+            state.overrides.push({
+              page: state.page,
+              mode: state.device,
+              selector,
+              label: label || undefined,
+              props: cleanProps,
+            });
+          }
+          markDirty();
+          applyOverrides();
+          renderOverrideList();
+          renderPageList();
+          renderPageSelect();
+        };
+
+        const patchOverride = (patch) => {
+          if (!state.selector) return;
+          const current = findOverride();
+          const props = { ...(current ? current.props : {}) };
+          for (const [key, value] of Object.entries(patch)) {
+            if (value === null) delete props[key];
+            else props[key] = value;
+          }
+          upsertOverride(state.selector, props, state.label);
+        };
+
+        const removeOverride = (item) => {
+          const index = state.overrides.indexOf(item);
+          if (index >= 0) state.overrides.splice(index, 1);
+          markDirty();
+          applyOverrides();
+          renderOverrideList();
+          renderPageList();
+          renderPageSelect();
+          commitState();
+          updateInspector();
+        };
+
+        const parsePx = (value, fallback = 0) => {
+          const n = Number.parseFloat(value);
+          return Number.isFinite(n) ? n : fallback;
+        };
+
+        const getTranslate = (element) => {
+          const computed = frameWindow.getComputedStyle(element).translate;
+          if (!computed || computed === "none") return { x: 0, y: 0 };
+          const parts = computed.split(/\s+/).map(parsePx);
+          return { x: parts[0] || 0, y: parts[1] || 0 };
+        };
+
+        const pickElement = (target) => {
+          if (!(target instanceof frameWindow.Element)) return null;
+          if (target.closest("#__uit_overlay")) return null;
+          if (state.pickMode === "fine") {
+            return target === frameDoc.body || target === frameDoc.documentElement ? null : target;
+          }
+          const interactive = target.closest(
+            'button, a, input, select, textarea, [role="button"], [data-song-item]',
+          );
+          if (interactive) return interactive;
+          const ui = target.closest("[data-ui]");
+          if (ui) return ui;
+          return target === frameDoc.body || target === frameDoc.documentElement ? null : target;
+        };
+
+        const cssPath = (element) => {
+          if (element.dataset && element.dataset.ui) {
+            return '[data-ui="' + escapeAttr(element.dataset.ui) + '"]';
+          }
+          const parts = [];
+          let node = element;
+          while (node && node.nodeType === 1) {
+            if (node === frameDoc.body || node === frameDoc.documentElement) {
+              parts.unshift("body");
+              break;
+            }
+            if (node.id && !node.id.startsWith("__uit")) {
+              parts.unshift("#" + cssEscape(node.id));
+              break;
+            }
+            if (node.dataset && node.dataset.ui) {
+              parts.unshift('[data-ui="' + escapeAttr(node.dataset.ui) + '"]');
+              break;
+            }
+            let tag = node.tagName.toLowerCase();
+            const parent = node.parentElement;
+            if (parent) {
+              const siblings = Array.from(parent.children).filter(
+                (child) => child.tagName === node.tagName,
+              );
+              if (siblings.length > 1) tag += ":nth-of-type(" + (siblings.indexOf(node) + 1) + ")";
+            }
+            parts.unshift(tag);
+            node = parent;
+          }
+          return parts.join(" > ") || "body";
+        };
+
+        const selectElement = (element) => {
+          if (!element || !element.isConnected) return;
+          state.selected = element;
+          state.selector = cssPath(element);
+          state.label = pretty(element);
+          refs.selectedLabel.textContent = state.label;
+          refs.empty.hidden = true;
+          refs.body.hidden = false;
+          updateSelectionBox();
+          renderBreadcrumb();
+          updateInspector();
+          renderOverrideList();
+          setStatus("已选中 " + state.label + " · 拖动选框移动，拖角缩放");
+        };
+
+        const clearSelection = () => {
+          state.selected = null;
+          state.selector = "";
+          state.label = "";
+          refs.selectedLabel.textContent = "未选择元素";
+          refs.empty.hidden = false;
+          refs.body.hidden = true;
+          refs.breadcrumb.innerHTML = "";
+          if (overlay) {
+            overlay.querySelector(".uit-box").style.display = "none";
+            overlay.querySelector(".uit-hover").style.display = "none";
+          }
+          setStatus("在预览中点击组件，拖动选框移动，拖角缩放");
+        };
+
+        const selectParent = () => {
+          let parent = state.selected && state.selected.parentElement;
+          while (parent && parent !== frameDoc.body && parent !== frameDoc.documentElement) {
+            if (
+              parent.dataset.ui ||
+              ["BUTTON", "A", "NAV", "HEADER", "MAIN", "SECTION"].includes(parent.tagName) ||
+              parent.id
+            ) {
+              selectElement(parent);
+              return;
+            }
+            parent = parent.parentElement;
+          }
+          if (state.selected && state.selected.parentElement) {
+            selectElement(state.selected.parentElement);
+          }
+        };
+
+        const renderBreadcrumb = () => {
+          refs.breadcrumb.innerHTML = "";
+          if (!state.selected) return;
+          const chain = [];
+          let node = state.selected;
+          while (node && node !== frameDoc.body && node !== frameDoc.documentElement) {
+            if (
+              node.dataset.ui ||
+              ["BUTTON", "A", "NAV", "HEADER", "MAIN", "SECTION"].includes(node.tagName) ||
+              node.id
+            ) {
+              chain.push(node);
+            }
+            node = node.parentElement;
+          }
+          for (const item of chain.reverse().slice(-6)) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = pretty(item);
+            button.title = cssPath(item);
+            button.addEventListener("click", () => selectElement(item));
+            refs.breadcrumb.appendChild(button);
+          }
+        };
+
+        const getComputed = (element, property) => {
+          const value = frameWindow.getComputedStyle(element).getPropertyValue(property);
+          const n = Number.parseFloat(value);
+          return Number.isFinite(n) ? n : 0;
+        };
+
+        const updateInspector = () => {
+          if (!state.selected || !state.selected.isConnected) {
+            clearSelection();
+            return;
+          }
+          const element = state.selected;
+          const rect = element.getBoundingClientRect();
+          const override = findOverride();
+          const props = override ? override.props : {};
+          const fields = refs.fields;
+
+          const setField = (field, key, placeholder) => {
+            const raw = props[key];
+            field.value = raw ? String(parsePx(raw)) : "";
+            field.placeholder = placeholder;
+          };
+
+          setField(fields.width, "width", String(Math.round(rect.width)));
+          setField(fields.height, "height", String(Math.round(rect.height)));
+          const translate = props.translate
+            ? props.translate.split(/\s+/).map(parsePx)
+            : [null, null];
+          fields.x.value = translate[0] === null ? "" : String(translate[0]);
+          fields.y.value = translate[1] === null ? "" : String(translate[1]);
+          const currentTranslate = getTranslate(element);
+          fields.x.placeholder = String(Math.round(currentTranslate.x));
+          fields.y.placeholder = String(Math.round(currentTranslate.y));
+          setField(fields.fontSize, "font-size", String(Math.round(getComputed(element, "font-size"))));
+          setField(
+            fields.radius,
+            "border-radius",
+            String(Math.round(getComputed(element, "border-top-left-radius"))),
+          );
+          setField(fields.padding, "padding", String(Math.round(getComputed(element, "padding-top"))));
+          setField(fields.margin, "margin", String(Math.round(getComputed(element, "margin-top"))));
+          setField(fields.gap, "gap", String(Math.round(getComputed(element, "gap"))));
+          renderOverrideList();
+        };
+
+        const readNumber = (input) => {
+          const raw = input.value.trim();
+          if (raw === "") return null;
+          const value = Number(raw);
+          return Number.isFinite(value) ? value : null;
+        };
+
+        const readInspector = () => {
+          const props = {};
+          const add = (key, input, min) => {
+            const value = readNumber(input);
+            if (value === null) return;
+            props[key] = round(Math.max(min, value)) + "px";
+          };
+          add("width", refs.fields.width, 1);
+          add("height", refs.fields.height, 1);
+          add("font-size", refs.fields.fontSize, 1);
+          add("border-radius", refs.fields.radius, 0);
+          add("padding", refs.fields.padding, 0);
+          add("margin", refs.fields.margin, -9999);
+          add("gap", refs.fields.gap, 0);
+          const x = readNumber(refs.fields.x);
+          const y = readNumber(refs.fields.y);
+          if (x !== null || y !== null) {
+            props.translate = (x === null ? 0 : round(x)) + "px " + (y === null ? 0 : round(y)) + "px";
+          }
+          return props;
+        };
+
+        const applyInspector = () => {
+          if (!state.selector) return;
+          upsertOverride(state.selector, readInspector(), state.label);
+        };
+
+        const renderOverrideList = () => {
+          refs.overrideList.innerHTML = "";
+          const current = state.overrides.filter(
+            (item) => item.page === state.page && item.mode === state.device,
+          );
+          refs.overrideCount.textContent = String(current.length);
+          if (!current.length) {
+            const empty = document.createElement("div");
+            empty.className = "override-empty";
+            empty.textContent = "还没有覆盖。改尺寸、位置或排版后会自动记录在这里。";
+            refs.overrideList.appendChild(empty);
+            return;
+          }
+          for (const item of current) {
+            const row = document.createElement("div");
+            row.className = "override-row";
+            const select = document.createElement("button");
+            select.type = "button";
+            select.textContent = item.label || item.selector;
+            select.title = item.selector;
+            select.addEventListener("click", () => {
+              let element = null;
+              try {
+                element = frameDoc.querySelector(item.selector);
+              } catch {
+                element = null;
+              }
+              if (element) {
+                selectElement(element);
+              } else {
+                toast("当前页面里找不到这个元素，可能已被隐藏", "error");
+              }
+            });
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove";
+            remove.textContent = "×";
+            remove.title = "删除这条覆盖";
+            remove.addEventListener("click", () => removeOverride(item));
+            row.append(select, remove);
+            refs.overrideList.appendChild(row);
+          }
+        };
+
+        const renderPageList = () => {
+          refs.pageList.innerHTML = "";
+          for (const page of PAGES) {
+            if (page.key === "__divider__") {
+              const divider = document.createElement("div");
+              divider.className = "page-divider";
+              refs.pageList.appendChild(divider);
+              continue;
+            }
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "page-item" + (state.page === page.key ? " is-active" : "");
+            button.dataset.pageKey = page.key;
+            const icon = document.createElement("span");
+            icon.className = "page-icon";
+            icon.textContent = page.icon;
+            const label = document.createElement("span");
+            label.className = "page-label";
+            label.textContent = page.label;
+            const count = document.createElement("span");
+            count.className = "page-count";
+            const total = state.overrides.filter(
+              (item) => item.page === page.key && item.mode === state.device,
+            ).length;
+            count.textContent = total ? String(total) : "";
+            button.append(icon, label, count);
+            button.addEventListener("click", () => goPage(page.key));
+            refs.pageList.appendChild(button);
+          }
+        };
+
+        const renderPageSelect = () => {
+          const existing = new Set();
+          for (const option of refs.pageSelect.options) existing.add(option.value);
+          for (const page of PAGES) {
+            if (page.key === "__divider__" || existing.has(page.key)) continue;
+            const option = document.createElement("option");
+            option.value = page.key;
+            option.textContent = page.label;
+            refs.pageSelect.appendChild(option);
+            existing.add(page.key);
+          }
+          if (!existing.has(state.page)) {
+            const option = document.createElement("option");
+            option.value = state.page;
+            option.textContent = state.page;
+            refs.pageSelect.appendChild(option);
+          }
+          refs.pageSelect.value = state.page;
+        };
+
+        const updateStage = () => {
+          const page = PAGES.find((item) => item.key === state.page);
+          refs.stagePage.textContent = page ? page.label : state.page;
+          refs.stageSurface.textContent =
+            state.surface === "settings"
+              ? "设置弹窗"
+              : state.surface === "player"
+                ? "全屏播放器"
+                : "页面";
+          refs.stageDevice.textContent = DEVICES[state.device].label;
+          refs.stageSize.textContent =
+            DEVICES[state.device].width + " × " + DEVICES[state.device].height;
+        };
+
+        const fitDevice = () => {
+          const device = DEVICES[state.device];
+          const rect = refs.stageCanvas.getBoundingClientRect();
+          const scale = Math.min(
+            1,
+            Math.max(0.15, (rect.width - 36) / device.width),
+            Math.max(0.15, (rect.height - 28) / device.height),
+          );
+          refs.deviceWrap.style.width = device.width * scale + "px";
+          refs.deviceWrap.style.height = device.height * scale + "px";
+          refs.deviceFrame.style.width = device.width + "px";
+          refs.deviceFrame.style.height = device.height + "px";
+          refs.deviceFrame.style.borderRadius = device.radius + "px";
+          refs.deviceScreen.style.borderRadius = Math.max(0, device.radius - 8) + "px";
+          refs.deviceFrame.style.transform = "scale(" + scale + ")";
+        };
+
+        const setDevice = (device) => {
+          state.device = device === "tablet" ? "tablet" : "phone";
+          for (const button of refs.deviceSwitch.querySelectorAll("[data-device]")) {
+            button.classList.toggle("is-active", button.dataset.device === state.device);
+          }
+          fitDevice();
+          updateStage();
+          renderPageList();
+          renderPageSelect();
+          updateInspector();
+          renderOverrideList();
+          setStatus("已切换到" + DEVICES[state.device].label + "断点，保存时会写入对应模式");
+        };
+
+        const pageFromHash = () => {
+          const hash = (frameWindow && frameWindow.location.hash) || "";
+          const path = hash.replace(/^#/, "").split("?")[0] || "/";
+          const found = PAGES.find((item) => item.path === path);
+          if (found) return found.key;
+          const first = path.split("/").filter(Boolean)[0];
+          return first || "home";
+        };
+
+        const syncPageFromFrame = () => {
+          if (!frameDoc) return;
+          const root = frameDoc.documentElement;
+          const surface = root.dataset.uiSurface || "page";
+          const page =
+            surface === "settings" || surface === "player"
+              ? surface
+              : root.dataset.uiPage || pageFromHash();
+          if (page === state.page && surface === state.surface) return;
+
+          const changedPage = page !== state.page;
+          state.page = page;
+          state.surface = surface;
+          if (changedPage) clearSelection();
+          updateStage();
+          renderPageList();
+          renderPageSelect();
+          renderOverrideList();
+          if (!changedPage) updateInspector();
+        };
+
+        const goPage = (key) => {
+          const page = PAGES.find((item) => item.key === key);
+          if (!page || !frameWindow) return;
+          state.page = key;
+          state.surface = page.surface || "page";
+          updateStage();
+          renderPageList();
+          renderPageSelect();
+          clearSelection();
+
+          if (key === "settings") {
+            if (frameWindow.__splayerTuner) {
+              frameWindow.__splayerTuner.closeSettings?.();
+              frameWindow.__splayerTuner.collapsePlayer?.();
+              frameWindow.__splayerTuner.openSettings?.();
+              setStatus("已打开设置弹窗，可以直接选中里面的按钮和开关");
+            } else {
+              toast("预览还没准备好，稍后再试", "error");
+            }
+          } else if (key === "player") {
+            if (frameWindow.__splayerTuner) {
+              frameWindow.__splayerTuner.closeSettings?.();
+              frameWindow.__splayerTuner.demo?.();
+              frameWindow.__splayerTuner.expandPlayer?.();
+              setStatus("已展开全屏播放器，可以调整封面、控制区和歌词");
+            } else {
+              toast("预览还没准备好，稍后再试", "error");
+            }
+          } else {
+            const path = page.path || "/";
+            if (frameWindow.__splayerTuner) {
+              frameWindow.__splayerTuner.closeSettings?.();
+              frameWindow.__splayerTuner.collapsePlayer?.();
+              frameWindow.__splayerTuner.go?.(path);
+            } else {
+              frameWindow.location.hash = "#" + path;
+            }
+            setStatus("正在切换到「" + page.label + "」");
+          }
+          window.setTimeout(syncPageFromFrame, 320);
+        };
+
+        const overlayStyle = `
+          #__uit_overlay {
+            position: fixed; inset: 0; z-index: 2147483647;
+            pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+          }
+          #__uit_overlay .uit-hover {
+            position: absolute; display: none; pointer-events: none;
+            border: 1px dashed rgba(254, 121, 113, 0.85);
+            background: rgba(254, 121, 113, 0.06); border-radius: 2px;
+          }
+          #__uit_overlay .uit-box {
+            position: absolute; display: none; pointer-events: none;
+            border: 1.5px solid #fe7971; border-radius: 3px;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+          }
+          #__uit_overlay .uit-size {
+            position: absolute; top: -22px; left: -1px; pointer-events: none;
+            height: 17px; padding: 2px 5px; border-radius: 4px;
+            background: #fe7971; color: #24100f;
+            font-size: 9px; font-weight: 700; line-height: 13px;
+            white-space: nowrap; font-variant-numeric: tabular-nums;
+          }
+          #__uit_overlay .uit-shield {
+            position: absolute; inset: 0; pointer-events: auto; cursor: move;
+          }
+          #__uit_overlay .uit-handle {
+            position: absolute; z-index: 2; width: 9px; height: 9px;
+            margin: -5px 0 0 -5px; pointer-events: auto;
+            border: 1px solid #2b1311; border-radius: 3px; background: #fe7971;
+          }
+          #__uit_overlay .uit-nw { left: 0; top: 0; cursor: nwse-resize; }
+          #__uit_overlay .uit-ne { left: 100%; top: 0; cursor: nesw-resize; }
+          #__uit_overlay .uit-sw { left: 0; top: 100%; cursor: nesw-resize; }
+          #__uit_overlay .uit-se { left: 100%; top: 100%; cursor: nwse-resize; }
+        `;
+
+        const ensureOverlay = () => {
+          if (!frameDoc || !frameDoc.body) return null;
+          let style = frameDoc.getElementById("__uit_style");
+          if (!style) {
+            style = frameDoc.createElement("style");
+            style.id = "__uit_style";
+            style.textContent = overlayStyle;
+            frameDoc.head.appendChild(style);
+          }
+          overlay = frameDoc.getElementById("__uit_overlay");
+          if (!overlay) {
+            overlay = frameDoc.createElement("div");
+            overlay.id = "__uit_overlay";
+            overlay.innerHTML =
+              '<div class="uit-hover"></div>' +
+              '<div class="uit-box">' +
+              '<div class="uit-size"></div>' +
+              '<div class="uit-shield"></div>' +
+              '<span class="uit-handle uit-nw" data-handle="nw"></span>' +
+              '<span class="uit-handle uit-ne" data-handle="ne"></span>' +
+              '<span class="uit-handle uit-sw" data-handle="sw"></span>' +
+              '<span class="uit-handle uit-se" data-handle="se"></span>' +
+              "</div>";
+            frameDoc.body.appendChild(overlay);
+            overlay.querySelector(".uit-shield").addEventListener("pointerdown", startMove);
+            for (const handle of overlay.querySelectorAll(".uit-handle")) {
+              handle.addEventListener("pointerdown", (event) =>
+                startResize(event, handle.dataset.handle),
+              );
+            }
+          }
+          return overlay;
+        };
+
+        const updateSelectionBox = () => {
+          if (!overlay || !state.selected || !state.selected.isConnected || state.interaction) {
+            if (overlay) {
+              overlay.querySelector(".uit-box").style.display = "none";
+              overlay.querySelector(".uit-hover").style.display = "none";
+            }
+            return;
+          }
+          const rect = state.selected.getBoundingClientRect();
+          const box = overlay.querySelector(".uit-box");
+          box.style.display = "block";
+          box.style.left = rect.left + "px";
+          box.style.top = rect.top + "px";
+          box.style.width = Math.max(0, rect.width) + "px";
+          box.style.height = Math.max(0, rect.height) + "px";
+          const size = overlay.querySelector(".uit-size");
+          size.textContent = Math.round(rect.width) + " × " + Math.round(rect.height);
+        };
+
+        const onFrameClick = (event) => {
+          if (state.interaction) return;
+          const target = event.target;
+          if (!(target instanceof frameWindow.Element)) return;
+          if (target.closest("#__uit_overlay")) return;
+          const element = pickElement(target);
+          if (!element) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+          selectElement(element);
+        };
+
+        const onFrameMove = (event) => {
+          if (state.interaction || !overlay) return;
+          const target = event.target;
+          if (!(target instanceof frameWindow.Element) || target.closest("#__uit_overlay")) {
+            overlay.querySelector(".uit-hover").style.display = "none";
+            return;
+          }
+          const element = pickElement(target);
+          if (!element) {
+            overlay.querySelector(".uit-hover").style.display = "none";
+            return;
+          }
+          const rect = element.getBoundingClientRect();
+          const hover = overlay.querySelector(".uit-hover");
+          hover.style.display = "block";
+          hover.style.left = rect.left + "px";
+          hover.style.top = rect.top + "px";
+          hover.style.width = Math.max(0, rect.width) + "px";
+          hover.style.height = Math.max(0, rect.height) + "px";
+        };
+
+        const onFrameKeyDown = (event) => {
+          if (state.interaction || !state.selected) return;
+          if (["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
+          if (event.key === "Escape") {
+            clearSelection();
+            return;
+          }
+          const step = event.shiftKey ? 10 : 1;
+          if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+          event.preventDefault();
+          const current = findOverride();
+          const translate = current && current.props.translate
+            ? current.props.translate.split(/\s+/).map(parsePx)
+            : [0, 0];
+          if (event.key === "ArrowLeft") translate[0] -= step;
+          if (event.key === "ArrowRight") translate[0] += step;
+          if (event.key === "ArrowUp") translate[1] -= step;
+          if (event.key === "ArrowDown") translate[1] += step;
+          patchOverride({ translate: round(translate[0]) + "px " + round(translate[1]) + "px" });
+          updateSelectionBox();
+          updateInspector();
+          commitState();
+        };
+
+        const startMove = (event) => {
+          if (state.interaction || !state.selected) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const rect = state.selected.getBoundingClientRect();
+          const current = findOverride();
+          const translate = current && current.props.translate
+            ? current.props.translate.split(/\s+/).map(parsePx)
+            : getTranslate(state.selected);
+          state.drag = {
+            mode: "move",
+            startX: event.clientX,
+            startY: event.clientY,
+            baseX: translate[0] || 0,
+            baseY: translate[1] || 0,
+            width: rect.width,
+            height: rect.height,
+            before: clone(state.overrides),
+          };
+          frameDoc.addEventListener("pointermove", onDragMove, true);
+          frameDoc.addEventListener("pointerup", onDragEnd, true);
+          frameDoc.addEventListener("pointercancel", onDragEnd, true);
+        };
+
+        const startResize = (event, handle) => {
+          if (state.interaction || !state.selected) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const rect = state.selected.getBoundingClientRect();
+          const current = findOverride();
+          const translate = current && current.props.translate
+            ? current.props.translate.split(/\s+/).map(parsePx)
+            : getTranslate(state.selected);
+          state.drag = {
+            mode: "resize",
+            handle,
+            startX: event.clientX,
+            startY: event.clientY,
+            baseX: translate[0] || 0,
+            baseY: translate[1] || 0,
+            width: rect.width,
+            height: rect.height,
+            before: clone(state.overrides),
+          };
+          frameDoc.addEventListener("pointermove", onDragMove, true);
+          frameDoc.addEventListener("pointerup", onDragEnd, true);
+          frameDoc.addEventListener("pointercancel", onDragEnd, true);
+        };
+
+        const onDragMove = (event) => {
+          if (!state.drag) return;
+          event.preventDefault();
+          const dx = event.clientX - state.drag.startX;
+          const dy = event.clientY - state.drag.startY;
+          if (state.drag.mode === "move") {
+            patchOverride({
+              translate:
+                round(state.drag.baseX + dx) + "px " + round(state.drag.baseY + dy) + "px",
+            });
+          } else {
+            const handle = state.drag.handle;
+            let width = state.drag.width;
+            let height = state.drag.height;
+            let x = state.drag.baseX;
+            let y = state.drag.baseY;
+            if (handle.includes("e")) width += dx;
+            if (handle.includes("s")) height += dy;
+            if (handle.includes("w")) {
+              width -= dx;
+              x += dx;
+            }
+            if (handle.includes("n")) {
+              height -= dy;
+              y += dy;
+            }
+            width = Math.max(8, width);
+            height = Math.max(8, height);
+            patchOverride({
+              width: round(width) + "px",
+              height: round(height) + "px",
+              translate: round(x) + "px " + round(y) + "px",
+            });
+          }
+          updateSelectionBox();
+          updateInspector();
+        };
+
+        const onDragEnd = () => {
+          if (!state.drag) return;
+          frameDoc.removeEventListener("pointermove", onDragMove, true);
+          frameDoc.removeEventListener("pointerup", onDragEnd, true);
+          frameDoc.removeEventListener("pointercancel", onDragEnd, true);
+          state.drag = null;
+          commitState();
+          markDirty();
+          setStatus("已更新位置/尺寸，记得保存到项目");
+        };
+
+        const bindFrame = () => {
+          if (!frameDoc || frameDoc.__uitBound) return;
+          frameDoc.__uitBound = true;
+          frameDoc.addEventListener("click", onFrameClick, true);
+          frameDoc.addEventListener("pointermove", onFrameMove, true);
+          frameDoc.addEventListener("keydown", onFrameKeyDown, true);
+          frameDoc.addEventListener("scroll", updateSelectionBox, true);
+          if (frameWindow) frameWindow.addEventListener("resize", updateSelectionBox);
+        };
+
+        const onFrameLoad = () => {
+          try {
+            frameDoc = refs.preview.contentDocument;
+            frameWindow = refs.preview.contentWindow;
+            if (!frameDoc || !frameWindow) {
+              setStatus("预览尚未加载");
+              return;
+            }
+            ensureOverlay();
+            bindFrame();
+            applyOverrides();
+            window.setTimeout(() => {
+              syncPageFromFrame();
+              fitDevice();
+              setStatus("预览已就绪 · 点击组件开始调整");
+            }, 350);
+          } catch (error) {
+            setStatus("预览加载失败：" + (error && error.message ? error.message : error));
+          }
+        };
+
+        const undo = () => {
+          if (state.historyIndex <= 0) return;
+          state.historyIndex -= 1;
+          state.overrides = clone(state.history[state.historyIndex]);
+          markDirty();
+          applyOverrides();
+          renderPageList();
+          renderOverrideList();
+          updateInspector();
+          updateUndoRedo();
+          setStatus("已撤销");
+        };
+
+        const redo = () => {
+          if (state.historyIndex >= state.history.length - 1) return;
+          state.historyIndex += 1;
+          state.overrides = clone(state.history[state.historyIndex]);
+          markDirty();
+          applyOverrides();
+          renderPageList();
+          renderOverrideList();
+          updateInspector();
+          updateUndoRedo();
+          setStatus("已重做");
+        };
+
+        const downloadJson = (data) => {
+          const blob = new Blob([JSON.stringify(data, null, 2) + "\n"], {
+            type: "application/json",
+          });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = "ui-layout-overrides.json";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        };
+
+        const save = async () => {
+          commitState();
+          const data = payload();
+          setSaveState("保存中…", "dirty");
+          try {
+            const response = await fetch("/__ui-tuner/save", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            });
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            const result = await response.json();
+            state.dirty = false;
+            state.savedAt = new Date().toISOString();
+            refs.save.classList.remove("is-dirty");
+            setSaveState("已保存", "saved");
+            toast("已写入 " + (result.file || "ui-layout-overrides.json") + "（" + result.count + " 条）", "success");
+          } catch (error) {
+            downloadJson(data);
+            setSaveState("已导出", "saved");
+            toast("开发保存接口不可用，已导出 JSON 文件", "error");
+          }
+        };
+
+        const loadInitial = async () => {
+          let loaded = null;
+          try {
+            const response = await fetch("/__ui-tuner/load", { cache: "no-store" });
+            if (response.ok) {
+              loaded = await response.json();
+              state.loadedFromProject = true;
+            }
+          } catch {
+            loaded = null;
+          }
+          if (!loaded) {
+            try {
+              const raw = localStorage.getItem(STORAGE_KEY);
+              if (raw) loaded = JSON.parse(raw);
+            } catch {
+              loaded = null;
+            }
+          }
+          state.overrides = normalize(loaded && loaded.overrides ? loaded.overrides : loaded);
+          state.history = [clone(state.overrides)];
+          state.historyIndex = 0;
+          state.dirty = false;
+          state.savedAt = loaded && loaded.updatedAt ? loaded.updatedAt : null;
+          writeLocal();
+          refs.save.classList.remove("is-dirty");
+          setSaveState(state.loadedFromProject ? "已载入项目" : "未保存", state.loadedFromProject ? "saved" : "");
+          updateUndoRedo();
+          renderPageList();
+          renderPageSelect();
+          renderOverrideList();
+          updateStage();
+        };
+
+        const bindUi = () => {
+          refs.deviceSwitch.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-device]");
+            if (button) setDevice(button.dataset.device);
+          });
+
+          refs.pageSelect.addEventListener("change", () => goPage(refs.pageSelect.value));
+
+          refs.pickMode.addEventListener("click", () => {
+            state.pickMode = state.pickMode === "component" ? "fine" : "component";
+            refs.pickMode.textContent = state.pickMode === "component" ? "组件" : "精细";
+            refs.pickMode.classList.toggle("is-active", state.pickMode === "fine");
+            setStatus(
+              state.pickMode === "component"
+                ? "组件模式：优先选中完整组件"
+                : "精细模式：选到最内层元素",
+            );
+          });
+
+          refs.interaction.addEventListener("click", () => {
+            state.interaction = !state.interaction;
+            refs.interaction.classList.toggle("is-active", state.interaction);
+            refs.interaction.textContent = state.interaction ? "选择元素" : "交互预览";
+            if (state.interaction) {
+              clearSelection();
+              if (overlay) overlay.style.display = "none";
+              setStatus("交互预览：现在可以直接点击和滚动应用");
+            } else {
+              if (overlay) overlay.style.display = "block";
+              setStatus("选择模式：点击组件开始调整");
+            }
+          });
+
+          refs.undo.addEventListener("click", undo);
+          refs.redo.addEventListener("click", redo);
+          refs.save.addEventListener("click", save);
+
+          refs.more.addEventListener("click", (event) => {
+            event.stopPropagation();
+            refs.moreMenu.hidden = !refs.moreMenu.hidden;
+          });
+          document.addEventListener("click", (event) => {
+            if (!refs.moreMenu.hidden && !refs.moreMenu.contains(event.target) && event.target !== refs.more) {
+              refs.moreMenu.hidden = true;
+            }
+          });
+
+          refs.export.addEventListener("click", () => {
+            commitState();
+            downloadJson(payload());
+            refs.moreMenu.hidden = true;
+            toast("已导出 JSON", "success");
+          });
+
+          refs.import.addEventListener("click", () => {
+            refs.fileInput.click();
+            refs.moreMenu.hidden = true;
+          });
+
+          refs.fileInput.addEventListener("change", async () => {
+            const file = refs.fileInput.files && refs.fileInput.files[0];
+            if (!file) return;
+            try {
+              const parsed = JSON.parse(await file.text());
+              state.overrides = normalize(parsed && parsed.overrides ? parsed.overrides : parsed);
+              state.history = [clone(state.overrides)];
+              state.historyIndex = 0;
+              markDirty();
+              applyOverrides();
+              renderPageList();
+              renderOverrideList();
+              updateInspector();
+              updateUndoRedo();
+              toast("已导入 " + state.overrides.length + " 条覆盖", "success");
+            } catch (error) {
+              toast("JSON 读取失败：" + (error && error.message ? error.message : error), "error");
+            } finally {
+              refs.fileInput.value = "";
+            }
+          });
+
+          refs.resetPage.addEventListener("click", () => {
+            state.overrides = state.overrides.filter(
+              (item) => !(item.page === state.page && item.mode === state.device),
+            );
+            markDirty();
+            applyOverrides();
+            renderPageList();
+            renderOverrideList();
+            updateInspector();
+            commitState();
+            refs.moreMenu.hidden = true;
+            toast("已重置当前页面 / 当前设备", "success");
+          });
+
+          refs.resetAll.addEventListener("click", () => {
+            if (!window.confirm("清空全部页面的布局覆盖？此操作可在保存前撤销。")) return;
+            state.overrides = [];
+            markDirty();
+            applyOverrides();
+            renderPageList();
+            renderOverrideList();
+            updateInspector();
+            commitState();
+            refs.moreMenu.hidden = true;
+            toast("已清空全部覆盖", "success");
+          });
+
+          refs.clearSelection.addEventListener("click", clearSelection);
+          refs.selectParent.addEventListener("click", selectParent);
+          refs.resetElement.addEventListener("click", () => {
+            if (!state.selector) return;
+            const existing = findOverride();
+            if (existing) removeOverride(existing);
+            else toast("当前元素没有覆盖");
+          });
+
+          for (const field of Object.values(refs.fields)) {
+            field.addEventListener("input", () => {
+              if (!state.selected) return;
+              applyInspector();
+              updateSelectionBox();
+              renderOverrideList();
+            });
+            field.addEventListener("change", () => {
+              if (state.selected) {
+                applyInspector();
+                commitState();
+              }
+            });
+          }
+
+          window.addEventListener("resize", fitDevice);
+          window.addEventListener("keydown", (event) => {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z") {
+              if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+              event.preventDefault();
+              if (event.shiftKey) redo();
+              else undo();
+            }
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+              event.preventDefault();
+              save();
+            }
+            if (event.key === "Escape" && document.activeElement === document.body) {
+              clearSelection();
+            }
+          });
+
+          window.addEventListener("beforeunload", (event) => {
+            if (!state.dirty) return;
+            event.preventDefault();
+            event.returnValue = "";
+          });
+        };
+
+        const init = async () => {
+          bindUi();
+          await loadInitial();
+          setDevice(state.device);
+          refs.preview.addEventListener("load", onFrameLoad);
+          if (refs.preview.contentDocument && refs.preview.contentDocument.readyState === "complete") {
+            onFrameLoad();
+          }
+          syncTimer = window.setInterval(() => {
+            if (!frameDoc && refs.preview.contentDocument) {
+              frameDoc = refs.preview.contentDocument;
+              frameWindow = refs.preview.contentWindow;
+              ensureOverlay();
+              bindFrame();
+            }
+            ensureOverlay();
+            syncPageFromFrame();
+            updateSelectionBox();
+          }, 500);
+        };
+
+        void init();
+      })();
+    </script>
+  </body>
+</html>

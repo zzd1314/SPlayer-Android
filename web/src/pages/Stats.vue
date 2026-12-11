@@ -49,6 +49,7 @@ onMounted(async () => {
     <div
       class="mx-auto flex max-w-[1400px] flex-col gap-5 px-5 pt-2"
       :class="isFloatingBar ? 'pb-28' : 'pb-10'"
+      data-ui="stats-content"
     >
       <!-- 移动端页面标题 -->
       <div class="stats-page-head">

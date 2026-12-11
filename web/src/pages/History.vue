@@ -50,7 +50,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col h-full">
+  <div class="flex flex-col h-full" data-ui="history-page">
     <!-- 顶栏 -->
     <div class="shrink-0 px-5 pb-2">
       <div class="flex items-center justify-between mt-2 mb-4">

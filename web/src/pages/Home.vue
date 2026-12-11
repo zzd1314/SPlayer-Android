@@ -81,9 +81,10 @@ const openAlbum = (item: CoverItem): void => {
     <div
       class="mx-auto flex max-w-[1400px] flex-col gap-6 px-6 pt-6"
       :class="isFloatingBar ? 'pb-28' : 'pb-10'"
+      data-ui="home-content"
     >
       <!-- 问候 -->
-      <header class="flex items-start justify-between gap-6">
+      <header class="flex items-start justify-between gap-6" data-ui="home-header">
         <div class="min-w-0">
           <h1 class="text-3xl font-bold text-on-surface text-balance">{{ greetingTitle }}</h1>
           <p class="mt-2 text-sm text-on-surface-variant/70">{{ greetingSub }}</p>
@@ -99,7 +100,13 @@ const openAlbum = (item: CoverItem): void => {
         </div>
       </header>
       <!-- Hero -->
-      <SCard v-if="heroLoading || hero" radius="xl" flush class="min-h-40 -mb-3">
+      <SCard
+        v-if="heroLoading || hero"
+        radius="xl"
+        flush
+        class="min-h-40 -mb-3"
+        data-ui="home-hero"
+      >
         <div class="flex items-stretch gap-4 p-4">
           <!-- 封面 -->
           <div class="size-32 shrink-0 self-center overflow-hidden rounded-lg">
@@ -159,7 +166,7 @@ const openAlbum = (item: CoverItem): void => {
         </div>
       </SCard>
       <!-- 快捷入口 -->
-      <section class="grid grid-cols-4 gap-3">
+      <section class="grid grid-cols-4 gap-3" data-ui="home-quick-actions">
         <SCard
           v-for="action in quickActions"
           :key="action.title"

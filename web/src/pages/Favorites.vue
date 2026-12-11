@@ -89,7 +89,7 @@ const handleClick = (item: CoverItem): void => {
 </script>
 
 <template>
-  <div class="flex flex-col h-full">
+  <div class="flex flex-col h-full" data-ui="favorites-page">
     <!-- 顶栏 -->
     <div class="shrink-0 px-5 pb-2">
       <div class="flex items-baseline gap-4 mt-2 mb-4 min-w-0">

@@ -173,6 +173,7 @@ provide(fullPlayerContextKey, {
         class="player-panel fixed inset-0 z-200 overflow-hidden text-cover"
         :class="immersive ? 'cursor-none [&_*]:!cursor-none' : ''"
         style="--lp-color: rgb(var(--s-cover))"
+        data-ui="player-panel"
         @mouseenter="onPlayerMouseEnter"
         @mousemove="onMainMove"
         @mouseleave="onPlayerMouseLeave"

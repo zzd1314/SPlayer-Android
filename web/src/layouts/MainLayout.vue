@@ -2,6 +2,8 @@
 import { useStatusStore } from "@/stores/status";
 import { useMediaStore } from "@/stores/media";
 import { useSettingsStore } from "@/stores/settings";
+import { useSettingsDialog } from "@/settings/useSettingsDialog";
+import type { Track } from "@shared/types/player";
 import { useOrpheusProtocol } from "@/composables/useOrpheusProtocol";
 import { useExternalFileHandler } from "@/composables/useExternalFileHandler";
 import { useResponsiveLayout } from "@/composables/useResponsiveLayout";
@@ -18,6 +20,8 @@ const route = useRoute();
 const router = useRouter();
 const status = useStatusStore();
 const settings = useSettingsStore();
+const media = useMediaStore();
+const settingsDialog = useSettingsDialog();
 const { sidebarCollapsed } = useResponsiveLayout();
 /** 手机外壳：隐藏侧栏，底部一级导航 */
 const isMobile = useMediaQuery("(max-width: 640px)");
@@ -32,8 +36,20 @@ useOrpheusProtocol();
 useExternalFileHandler();
 
 /** 有歌曲信息时显示播放栏 */
-const showPlayerBar = computed(() => !!useMediaStore().track);
+const showPlayerBar = computed(() => !!media.track);
 const { isPlayerExpanded } = storeToRefs(status);
+
+/** 可视化调节器需要知道当前页面与浮层，保存对应的样式分组 */
+const uiSurface = computed<"page" | "settings" | "player">(() => {
+  if (settingsDialog.open.value) return "settings";
+  if (isPlayerExpanded.value) return "player";
+  return "page";
+});
+watchEffect(() => {
+  const root = document.documentElement;
+  root.dataset.uiPage = String(route.name ?? "home");
+  root.dataset.uiSurface = uiSurface.value;
+});
 
 /** 播放页展开状态同步与懒加载 */
 const FullPlayer = defineAsyncComponent(() => import("@/components/player/FullPlayer/index.vue"));
@@ -48,6 +64,69 @@ watch(
 );
 
 const { appearance } = settings;
+
+/**
+ * 调节器预览用演示曲：浏览器没有真实媒体库时，让迷你播放条和全屏播放器
+ * 也能进入可编辑状态。仅通过 ?ui-tuner=1 或调节器按钮触发。
+ */
+const demoTrack: Track = {
+  id: "ui-tuner-demo",
+  source: "local",
+  title: "UI 调节器演示曲",
+  artists: [{ name: "SPlayer" }],
+  album: { name: "界面预览" },
+  duration: 245_000,
+  cover: "./images/song.jpg",
+  quality: {
+    sampleRate: 44_100,
+    channels: 2,
+    bitsPerSample: 16,
+    bitRate: 320,
+    codec: "mp3",
+  },
+};
+
+const loadDemoTrack = (): void => {
+  media.setTrack(demoTrack);
+  media.detail = { quality: demoTrack.quality!, externalLyrics: [] };
+  status.duration = demoTrack.duration;
+  status.position = 42_000;
+  status.state = "paused";
+  status.trackLoading = false;
+};
+
+/** 供 public/ui-tuner.html 调用的同源命令 */
+window.__splayerTuner = {
+  openSettings: () => settingsDialog.show(),
+  closeSettings: () => settingsDialog.hide(),
+  expandPlayer: () => {
+    status.isPlayerExpanded = true;
+  },
+  collapsePlayer: () => {
+    status.isPlayerExpanded = false;
+  },
+  demo: loadDemoTrack,
+  go: (path: string) => {
+    void router.push(path);
+  },
+};
+
+onMounted(() => {
+  if (new URLSearchParams(window.location.search).has("ui-tuner")) loadDemoTrack();
+});
+
+declare global {
+  interface Window {
+    __splayerTuner?: {
+      openSettings: () => void;
+      closeSettings: () => void;
+      expandPlayer: () => void;
+      collapsePlayer: () => void;
+      demo: () => void;
+      go: (path: string) => void;
+    };
+  }
+}
 
 /** 路由切换动效 */
 const routeTransitionName = computed(() => {
@@ -120,6 +199,9 @@ onBeforeUnmount(() => {
   disposeCoverTransitions?.();
   cancelPlayerTransition();
   fullPlayerReady.value = false;
+  delete document.documentElement.dataset.uiPage;
+  delete document.documentElement.dataset.uiSurface;
+  delete window.__splayerTuner;
 });
 
 /** 侧边栏样式 */
@@ -189,7 +271,7 @@ const playerBarInnerClass = computed(() => {
     <!-- 右侧主区域 -->
     <div class="flex-1 flex flex-col min-w-0 min-h-0" :class="mainMarginClass">
       <!-- 顶部导航 -->
-      <header class="h-16 shrink-0 flex items-center px-3">
+      <header class="h-16 shrink-0 flex items-center px-3" data-ui="top-bar">
         <NavHeader />
       </header>
 
@@ -222,8 +304,15 @@ const playerBarInnerClass = computed(() => {
     enter-from-class="translate-y-full"
     leave-to-class="translate-y-full"
   >
-    <div v-if="showPlayerBar" :class="[playerBarWrapperClass, { 'mobile-player-bar': isMobile }]">
-      <footer :class="[playerBarInnerClass, { 'mobile-player-inner': isMobile }]">
+    <div
+      v-if="showPlayerBar"
+      :class="[playerBarWrapperClass, { 'mobile-player-bar': isMobile }]"
+      data-ui="player-bar"
+    >
+      <footer
+        :class="[playerBarInnerClass, { 'mobile-player-inner': isMobile }]"
+        data-ui="player-bar-inner"
+      >
         <PlayerBar />
       </footer>
     </div>

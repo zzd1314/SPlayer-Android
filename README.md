@@ -70,6 +70,23 @@ npm run build          # 产出 dist/
 # 再把 dist/* 覆盖到 android/app/src/main/assets/web/
 ```
 
+### 可视化 UI 调节器
+
+调节器不是静态画板，而是直接加载真实应用，因此选中的就是实际按钮、卡片和播放器组件。
+
+```bash
+cd web
+npm run dev
+# 浏览器打开 http://127.0.0.1:5173/ui-tuner.html
+```
+
+- 顶部切换「手机 / 平板」，对应 `max-width: 640px` 与 `min-width: 641px` 两个断点。
+- 左侧选择页面；「设置弹窗」「全屏播放器」会调用应用内的调试命令打开对应浮层。
+- 在预览中点选组件，拖动选框移动，拖四角缩放；右侧可输入宽、高、X/Y、字号、圆角、内边距、外边距和间距。
+- 「保存到项目」写入 `web/src/platform/ui-layout-overrides.json`；开发服务器会立即把样式应用到预览，不会刷新页面。
+- 保存后执行 `npm run build`，JSON 会随渲染层一起打包；再把 `web/dist/*` 同步到 `android/app/src/main/assets/web/`，Android 应用即使用这些样式。
+- 覆盖只允许尺寸/位置/排版属性，并且只接受 px 数值，避免 JSON 变成任意 CSS 注入。
+
 ## 实现程度
 
 | 领域 | 状态 |

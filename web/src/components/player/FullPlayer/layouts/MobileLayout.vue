@@ -144,7 +144,12 @@ watch(
 </script>
 
 <template>
-  <div class="mobile-player" @pointerdown="onMainMove" @touchstart.passive="onMainMove">
+  <div
+    class="mobile-player"
+    data-ui="mobile-player"
+    @pointerdown="onMainMove"
+    @touchstart.passive="onMainMove"
+  >
     <PlayerTopBar v-if="variant !== 'classic'" mobile>
       <template #left>
         <SButton
