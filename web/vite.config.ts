@@ -31,6 +31,27 @@ function uiLayoutPlugin(): Plugin {
     "border-radius",
   ]);
   const valuePattern = /^-?\d+(?:\.\d+)?px(?: -?\d+(?:\.\d+)?px)?$/;
+  const customIdPattern = /^[a-z0-9-]{1,40}$/;
+  const customKinds = new Set(["text", "button", "card"]);
+  const customActions = new Set(["none", "home", "search", "library", "favorites", "history"]);
+
+  const normalizeCustom = (value: unknown): Record<string, string> | null => {
+    if (!value || typeof value !== "object") return null;
+    const item = value as Record<string, unknown>;
+    const id = String(item.id ?? "").trim();
+    const kind = String(item.kind ?? "").trim();
+    const text = String(item.text ?? "").trim();
+    const action = String(item.action ?? "none").trim();
+    if (!customIdPattern.test(id)) return null;
+    if (!customKinds.has(kind)) return null;
+    if (!text || text.length > 80) return null;
+    return {
+      id,
+      kind,
+      text,
+      action: customActions.has(action) ? action : "none",
+    };
+  };
 
   const sendJson = (res: any, status: number, data: unknown): void => {
     res.statusCode = status;
@@ -91,18 +112,25 @@ function uiLayoutPlugin(): Plugin {
                   if (!valuePattern.test(normalized)) continue;
                   props[key] = normalized;
                 }
+                const custom = normalizeCustom(item.custom);
+                const hidden = item.hidden === true;
+                const selector = custom
+                  ? `[data-ui-custom-id="${custom.id}"]`
+                  : String(item.selector ?? "")
+                      .trim()
+                      .slice(0, 500);
                 return {
                   page: String(item.page ?? "")
                     .trim()
                     .toLowerCase()
                     .slice(0, 48),
                   mode: item.mode === "tablet" ? "tablet" : "phone",
-                  selector: String(item.selector ?? "")
-                    .trim()
-                    .slice(0, 500),
+                  selector,
                   label:
                     typeof item.label === "string" ? item.label.trim().slice(0, 80) : undefined,
                   props,
+                  hidden: hidden || undefined,
+                  custom: custom ?? undefined,
                 };
               })
               .filter(
@@ -110,7 +138,7 @@ function uiLayoutPlugin(): Plugin {
                   /^[a-z0-9-]{1,48}$/.test(item.page) &&
                   !!item.selector &&
                   !/[{};@<>]/.test(item.selector) &&
-                  Object.keys(item.props).length > 0,
+                  (Object.keys(item.props).length > 0 || item.hidden || !!item.custom),
               );
 
             const payload = {

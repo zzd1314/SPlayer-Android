@@ -327,6 +327,63 @@
         color: var(--danger);
       }
 
+      .add-block {
+        position: relative;
+        margin-top: 10px;
+      }
+
+      .add-component-btn {
+        width: 100%;
+        height: 32px;
+        border: 1px dashed var(--line-strong);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 10px;
+        cursor: pointer;
+        transition:
+          border-color 160ms ease,
+          color 160ms ease,
+          background 160ms ease;
+      }
+
+      .add-component-btn:hover {
+        border-color: rgba(254, 121, 113, 0.45);
+        background: var(--accent-soft);
+        color: var(--accent-strong);
+      }
+
+      .add-menu {
+        top: 36px;
+        right: auto;
+        left: 0;
+        width: 100%;
+      }
+
+      .section-title span {
+        margin-left: 4px;
+        color: var(--accent);
+        font-size: 9px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .override-row .restore {
+        flex: none;
+        height: 21px;
+        padding: 0 6px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: transparent;
+        color: var(--muted);
+        font-size: 8px;
+        cursor: pointer;
+      }
+
+      .override-row .restore:hover {
+        border-color: var(--line-strong);
+        color: var(--text);
+      }
+
       /* ── 三栏工作区 ───────────────────────────────────── */
       .workspace {
         flex: 1;
@@ -650,6 +707,10 @@
         text-align: center;
       }
 
+      .empty[hidden] {
+        display: none;
+      }
+
       .empty-icon {
         width: 42px;
         height: 42px;
@@ -704,6 +765,17 @@
         color: var(--text);
       }
 
+      .mini-btn.danger {
+        margin-left: auto;
+        border-color: rgba(255, 123, 123, 0.2);
+        color: var(--danger);
+      }
+
+      .mini-btn.danger:hover {
+        border-color: rgba(255, 123, 123, 0.5);
+        background: rgba(255, 123, 123, 0.08);
+      }
+
       .prop-group {
         padding: 13px 0;
         border-top: 1px solid var(--line);
@@ -740,6 +812,10 @@
         font-size: 9px;
       }
 
+      .prop-grid label.wide {
+        grid-column: 1 / -1;
+      }
+
       .prop-grid input {
         width: 100%;
         height: 30px;
@@ -764,6 +840,22 @@
         border-color: rgba(254, 121, 113, 0.5);
         background: #1b1e26;
         box-shadow: 0 0 0 3px rgba(254, 121, 113, 0.08);
+      }
+
+      .prop-grid select {
+        width: 100%;
+        height: 30px;
+        padding: 0 7px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        outline: none;
+        background: var(--panel-2);
+        color: var(--text);
+        font-size: 10px;
+      }
+
+      .prop-grid select:focus {
+        border-color: rgba(254, 121, 113, 0.5);
       }
 
       .prop-grid input::-webkit-outer-spin-button,
@@ -944,6 +1036,20 @@
           <section>
             <div class="section-title">页面</div>
             <nav class="page-list" id="page-list"></nav>
+
+            <div class="add-block">
+              <button type="button" id="add-component" class="add-component-btn">＋ 添加组件</button>
+              <div class="menu add-menu" id="add-menu" hidden>
+                <button type="button" data-add-kind="text">文本</button>
+                <button type="button" data-add-kind="button">按钮</button>
+                <button type="button" data-add-kind="card">卡片</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="hidden-section" hidden>
+            <div class="section-title">已隐藏 / 删除 <span id="hidden-count">0</span></div>
+            <div class="override-list" id="hidden-list"></div>
           </section>
 
           <section>
@@ -951,7 +1057,7 @@
             <div class="pick-help">
               <b>组件模式</b>：优先选中按钮、卡片、播放条等完整组件。<br />
               <b>精细模式</b>：选中鼠标下的最内层元素，适合改单行文字或图标。<br />
-              选中后拖动选框移动，拖四角缩放；方向键可微调位置。
+              直接按住组件就能拖动；拖四角缩放；方向键可微调位置。
             </div>
           </section>
 
@@ -1009,7 +1115,25 @@
             <div class="selection-tools">
               <button type="button" id="select-parent" class="mini-btn">选父级</button>
               <button type="button" id="reset-element" class="mini-btn">重置此元素</button>
+              <button type="button" id="delete-element" class="mini-btn danger">删除组件</button>
             </div>
+
+            <section class="prop-group" id="custom-group" hidden>
+              <div class="prop-title">自定义组件</div>
+              <div class="prop-grid">
+                <label class="wide">内容<input id="prop-text" type="text" maxlength="80" placeholder="组件文字" /></label>
+                <label class="wide">点击动作
+                  <select id="prop-action">
+                    <option value="none">不绑定动作</option>
+                    <option value="home">回到首页</option>
+                    <option value="search">打开搜索</option>
+                    <option value="library">打开音乐库</option>
+                    <option value="favorites">打开收藏</option>
+                    <option value="history">打开最近</option>
+                  </select>
+                </label>
+              </div>
+            </section>
 
             <section class="prop-group">
               <div class="prop-title">尺寸 <span>px</span></div>
@@ -1085,12 +1209,32 @@
           "border-radius",
         ]);
         const VALUE_PATTERN = /^-?\d+(?:\.\d+)?px(?: -?\d+(?:\.\d+)?px)?$/;
+        const CUSTOM_ID_PATTERN = /^[a-z0-9-]{1,40}$/;
+        const CUSTOM_KINDS = new Set(["text", "button", "card"]);
+        const CUSTOM_ACTIONS = new Set([
+          "none",
+          "home",
+          "search",
+          "library",
+          "favorites",
+          "history",
+        ]);
+        const ADD_DEFAULTS = {
+          text: { text: "新文本", width: 180, height: 40, font: 15, radius: 8, label: "文本" },
+          button: { text: "新按钮", width: 140, height: 44, font: 14, radius: 12, label: "按钮" },
+          card: { text: "新卡片", width: 240, height: 120, font: 14, radius: 16, label: "卡片" },
+        };
 
         const $ = (selector) => document.querySelector(selector);
         const refs = {
           deviceSwitch: $("#device-switch"),
           pageSelect: $("#page-select"),
           pageList: $("#page-list"),
+          addComponent: $("#add-component"),
+          addMenu: $("#add-menu"),
+          hiddenSection: $("#hidden-section"),
+          hiddenCount: $("#hidden-count"),
+          hiddenList: $("#hidden-list"),
           pickMode: $("#pick-mode"),
           interaction: $("#interaction"),
           undo: $("#undo"),
@@ -1121,10 +1265,14 @@
           clearSelection: $("#clear-selection"),
           selectParent: $("#select-parent"),
           resetElement: $("#reset-element"),
+          deleteElement: $("#delete-element"),
+          customGroup: $("#custom-group"),
           overrideCount: $("#override-count"),
           overrideList: $("#override-list"),
           toast: $("#toast"),
           fields: {
+            text: $("#prop-text"),
+            action: $("#prop-action"),
             width: $("#prop-width"),
             height: $("#prop-height"),
             x: $("#prop-x"),
@@ -1173,11 +1321,33 @@
             .filter(Boolean)
             .join(" ");
         };
+        const customLabel = (custom) =>
+          "自定义" +
+          ((ADD_DEFAULTS[custom.kind] && ADD_DEFAULTS[custom.kind].label) || "组件") +
+          " · " +
+          custom.text.slice(0, 18);
         const escapeAttr = (value) =>
           String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
         const cssEscape = (value) => {
           if (window.CSS && typeof window.CSS.escape === "function") return window.CSS.escape(value);
           return String(value).replace(/[^a-zA-Z0-9_-]/g, "\\$&");
+        };
+
+        const normalizeCustom = (value) => {
+          if (!value || typeof value !== "object") return null;
+          const id = String(value.id || "").trim();
+          const kind = String(value.kind || "").trim();
+          const text = String(value.text || "").trim();
+          const action = String(value.action || "none").trim();
+          if (!CUSTOM_ID_PATTERN.test(id)) return null;
+          if (!CUSTOM_KINDS.has(kind)) return null;
+          if (!text || text.length > 80) return null;
+          return {
+            id,
+            kind,
+            text,
+            action: CUSTOM_ACTIONS.has(action) ? action : "none",
+          };
         };
 
         const normalize = (value) => {
@@ -1192,7 +1362,10 @@
             if (!item || typeof item !== "object") continue;
             const page = String(item.page || "").trim().toLowerCase();
             const mode = item.mode === "tablet" ? "tablet" : "phone";
-            const selector = String(item.selector || "").trim();
+            const custom = normalizeCustom(item.custom);
+            const selector = custom
+              ? '[data-ui-custom-id="' + custom.id + '"]'
+              : String(item.selector || "").trim();
             if (!/^[a-z0-9-]{1,48}$/.test(page)) continue;
             if (!selector || selector.length > 500 || /[{};@<>]/.test(selector)) continue;
             const props = {};
@@ -1201,7 +1374,8 @@
               const normalized = raw.trim();
               if (VALUE_PATTERN.test(normalized)) props[key] = normalized;
             }
-            if (!Object.keys(props).length) continue;
+            const hidden = item.hidden === true;
+            if (!Object.keys(props).length && !custom && !hidden) continue;
             const key = page + "|" + mode + "|" + selector;
             if (seen.has(key)) continue;
             seen.add(key);
@@ -1211,6 +1385,8 @@
               selector,
               label: typeof item.label === "string" ? item.label.slice(0, 80) : undefined,
               props,
+              hidden: hidden || undefined,
+              custom: custom || undefined,
             });
           }
           return result;
@@ -1236,6 +1412,16 @@
           }
         };
 
+        const CUSTOM_BASE_CSS = [
+          "#splayer-ui-components { position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; overflow: visible; }",
+          "#splayer-ui-components .splayer-ui-custom { position: fixed; left: 0; top: 0; display: none; box-sizing: border-box; align-items: center; justify-content: center; overflow: hidden; padding: 0; border: 1px solid transparent; font: inherit; line-height: 1.2; text-align: center; white-space: nowrap; color: inherit; }",
+          '#splayer-ui-components .splayer-ui-custom[data-kind="button"] { pointer-events: auto; cursor: pointer; background: rgba(254, 121, 113, 0.16); border-color: rgba(254, 121, 113, 0.55); }',
+          '#splayer-ui-components .splayer-ui-custom[data-kind="card"] { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); }',
+          '#splayer-ui-components .splayer-ui-custom[data-kind="text"] { background: transparent; }',
+          '#splayer-ui-components .splayer-ui-custom:not([data-action="none"]) { pointer-events: auto; cursor: pointer; }',
+          'html[data-ui-tuner="1"] #splayer-ui-components .splayer-ui-custom { pointer-events: auto; }',
+        ].join("\n");
+
         const buildCss = (overrides) => {
           const phone = [];
           const tablet = [];
@@ -1244,13 +1430,16 @@
               item.page === "settings" || item.page === "player"
                 ? 'html[data-ui-surface="' + item.page + '"]'
                 : 'html[data-ui-page="' + item.page + '"]';
-            const body = Object.entries(item.props)
-              .map(([property, value]) => property + ": " + value + " !important;")
-              .join(" ");
-            const rule = scope + " " + item.selector + " { " + body + " }";
+            const bodyParts = Object.entries(item.props || {}).map(
+              ([property, value]) => property + ": " + value + " !important;",
+            );
+            if (item.custom && !item.hidden) bodyParts.push("display: flex !important;");
+            if (item.hidden) bodyParts.push("display: none !important;");
+            if (!bodyParts.length) continue;
+            const rule = scope + " " + item.selector + " { " + bodyParts.join(" ") + " }";
             (item.mode === "phone" ? phone : tablet).push(rule);
           }
-          const blocks = [];
+          const blocks = [CUSTOM_BASE_CSS];
           if (phone.length) blocks.push("@media (max-width: 640px) {\n" + phone.join("\n") + "\n}");
           if (tablet.length) blocks.push("@media (min-width: 641px) {\n" + tablet.join("\n") + "\n}");
           return blocks.join("\n");
@@ -1330,13 +1519,14 @@
               item.mode === state.device &&
               item.selector === selector,
           );
+          const existing = index >= 0 ? state.overrides[index] : null;
           const cleanProps = {};
           for (const [key, value] of Object.entries(props)) {
             if (ALLOWED_PROPS.has(key) && typeof value === "string" && VALUE_PATTERN.test(value)) {
               cleanProps[key] = value;
             }
           }
-          if (!Object.keys(cleanProps).length) {
+          if (!Object.keys(cleanProps).length && !existing?.custom && !existing?.hidden) {
             if (index >= 0) state.overrides.splice(index, 1);
           } else if (index >= 0) {
             state.overrides[index] = {
@@ -1356,6 +1546,7 @@
           markDirty();
           applyOverrides();
           renderOverrideList();
+          renderHiddenList();
           renderPageList();
           renderPageSelect();
         };
@@ -1377,10 +1568,116 @@
           markDirty();
           applyOverrides();
           renderOverrideList();
+          renderHiddenList();
           renderPageList();
           renderPageSelect();
           commitState();
           updateInspector();
+        };
+
+        const deleteSelected = () => {
+          if (!state.selected) return;
+          const current = findOverride();
+          if (current && current.custom) {
+            removeOverride(current);
+            clearSelection();
+            renderHiddenList();
+            toast("已删除自定义组件，可用 Ctrl/Cmd+Z 撤销", "success");
+            return;
+          }
+          if (current) {
+            current.hidden = true;
+          } else {
+            state.overrides.push({
+              page: state.page,
+              mode: state.device,
+              selector: state.selector,
+              label: state.label,
+              props: {},
+              hidden: true,
+            });
+          }
+          markDirty();
+          applyOverrides();
+          renderOverrideList();
+          renderHiddenList();
+          renderPageList();
+          renderPageSelect();
+          commitState();
+          const label = state.label;
+          clearSelection();
+          toast("已删除「" + label + "」，可在左侧“已隐藏 / 删除”里恢复", "success");
+        };
+
+        const restoreHidden = (item) => {
+          const index = state.overrides.indexOf(item);
+          if (!Object.keys(item.props || {}).length && !item.custom) {
+            if (index >= 0) state.overrides.splice(index, 1);
+          } else {
+            item.hidden = undefined;
+          }
+          markDirty();
+          applyOverrides();
+          renderOverrideList();
+          renderHiddenList();
+          renderPageList();
+          renderPageSelect();
+          commitState();
+          let element = null;
+          try {
+            element = frameDoc.querySelector(item.selector);
+          } catch {
+            element = null;
+          }
+          if (element && state.overrides.includes(item)) selectElement(element);
+          toast("已恢复组件", "success");
+        };
+
+        const addComponent = (kind) => {
+          const defaults = ADD_DEFAULTS[kind];
+          if (!defaults || !frameWindow || !frameDoc) return;
+          const used = new Set(state.overrides.map((item) => item.custom && item.custom.id));
+          let id = "";
+          do {
+            id = "c-" + Date.now().toString(36).slice(-5) + "-" + Math.floor(Math.random() * 999);
+          } while (used.has(id));
+          const width = defaults.width;
+          const height = defaults.height;
+          const viewportWidth = frameWindow.innerWidth || 390;
+          const viewportHeight = frameWindow.innerHeight || 844;
+          const x = Math.max(8, Math.round((viewportWidth - width) / 2));
+          const y = Math.max(72, Math.round(viewportHeight / 2 - height / 2));
+          const custom = {
+            id,
+            kind,
+            text: defaults.text,
+            action: kind === "button" ? "none" : "none",
+          };
+          const selector = '[data-ui-custom-id="' + id + '"]';
+          state.overrides.push({
+            page: state.page,
+            mode: state.device,
+            selector,
+            label: customLabel(custom),
+            props: {
+              width: width + "px",
+              height: height + "px",
+              translate: x + "px " + y + "px",
+              "font-size": defaults.font + "px",
+              "border-radius": defaults.radius + "px",
+            },
+            custom,
+          });
+          markDirty();
+          applyOverrides();
+          renderOverrideList();
+          renderHiddenList();
+          renderPageList();
+          renderPageSelect();
+          commitState();
+          const element = frameDoc.querySelector(selector);
+          if (element) selectElement(element);
+          toast("已添加" + defaults.label + "，按住可以直接拖动", "success");
         };
 
         const parsePx = (value, fallback = 0) => {
@@ -1398,6 +1695,8 @@
         const pickElement = (target) => {
           if (!(target instanceof frameWindow.Element)) return null;
           if (target.closest("#__uit_overlay")) return null;
+          const custom = target.closest("[data-ui-custom-id]");
+          if (custom) return custom;
           if (state.pickMode === "fine") {
             return target === frameDoc.body || target === frameDoc.documentElement ? null : target;
           }
@@ -1411,6 +1710,9 @@
         };
 
         const cssPath = (element) => {
+          if (element.dataset && element.dataset.uiCustomId) {
+            return '[data-ui-custom-id="' + escapeAttr(element.dataset.uiCustomId) + '"]';
+          }
           if (element.dataset && element.dataset.ui) {
             return '[data-ui="' + escapeAttr(element.dataset.ui) + '"]';
           }
@@ -1476,6 +1778,7 @@
         const selectParent = () => {
           let parent = state.selected && state.selected.parentElement;
           while (parent && parent !== frameDoc.body && parent !== frameDoc.documentElement) {
+            if (parent.id === "splayer-ui-components") break;
             if (
               parent.dataset.ui ||
               ["BUTTON", "A", "NAV", "HEADER", "MAIN", "SECTION"].includes(parent.tagName) ||
@@ -1497,6 +1800,7 @@
           const chain = [];
           let node = state.selected;
           while (node && node !== frameDoc.body && node !== frameDoc.documentElement) {
+            if (node.id === "splayer-ui-components") break;
             if (
               node.dataset.ui ||
               ["BUTTON", "A", "NAV", "HEADER", "MAIN", "SECTION"].includes(node.tagName) ||
@@ -1531,7 +1835,14 @@
           const rect = element.getBoundingClientRect();
           const override = findOverride();
           const props = override ? override.props : {};
+          const custom = override && override.custom;
           const fields = refs.fields;
+
+          refs.customGroup.hidden = !custom;
+          if (custom) {
+            fields.text.value = custom.text;
+            fields.action.value = custom.action || "none";
+          }
 
           const setField = (field, key, placeholder) => {
             const raw = props[key];
@@ -1595,10 +1906,28 @@
           upsertOverride(state.selector, readInspector(), state.label);
         };
 
+        const applyCustomContent = () => {
+          const current = findOverride();
+          if (!current || !current.custom) return;
+          const text = refs.fields.text.value.trim().slice(0, 80) || current.custom.text;
+          const action = CUSTOM_ACTIONS.has(refs.fields.action.value)
+            ? refs.fields.action.value
+            : "none";
+          current.custom = { ...current.custom, text, action };
+          current.label = customLabel(current.custom);
+          state.label = current.label;
+          refs.selectedLabel.textContent = state.label;
+          markDirty();
+          applyOverrides();
+          renderOverrideList();
+          renderPageList();
+          renderPageSelect();
+        };
+
         const renderOverrideList = () => {
           refs.overrideList.innerHTML = "";
           const current = state.overrides.filter(
-            (item) => item.page === state.page && item.mode === state.device,
+            (item) => item.page === state.page && item.mode === state.device && !item.hidden,
           );
           refs.overrideCount.textContent = String(current.length);
           if (!current.length) {
@@ -1632,10 +1961,41 @@
             remove.type = "button";
             remove.className = "remove";
             remove.textContent = "×";
-            remove.title = "删除这条覆盖";
+            remove.title = "移除这条覆盖";
             remove.addEventListener("click", () => removeOverride(item));
             row.append(select, remove);
             refs.overrideList.appendChild(row);
+          }
+        };
+
+        const renderHiddenList = () => {
+          const hidden = state.overrides.filter(
+            (item) => item.page === state.page && item.mode === state.device && item.hidden,
+          );
+          refs.hiddenSection.hidden = hidden.length === 0;
+          refs.hiddenCount.textContent = String(hidden.length);
+          refs.hiddenList.innerHTML = "";
+          for (const item of hidden) {
+            const row = document.createElement("div");
+            row.className = "override-row";
+            const label = document.createElement("button");
+            label.type = "button";
+            label.textContent = item.label || item.selector;
+            label.title = "点击恢复：" + item.selector;
+            label.addEventListener("click", () => restoreHidden(item));
+            const restore = document.createElement("button");
+            restore.type = "button";
+            restore.className = "restore";
+            restore.textContent = "恢复";
+            restore.addEventListener("click", () => restoreHidden(item));
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "remove";
+            remove.textContent = "×";
+            remove.title = "彻底移除这条记录";
+            remove.addEventListener("click", () => removeOverride(item));
+            row.append(label, restore, remove);
+            refs.hiddenList.appendChild(row);
           }
         };
 
@@ -1732,6 +2092,7 @@
           renderPageSelect();
           updateInspector();
           renderOverrideList();
+          renderHiddenList();
           setStatus("已切换到" + DEVICES[state.device].label + "断点，保存时会写入对应模式");
         };
 
@@ -1762,6 +2123,7 @@
           renderPageList();
           renderPageSelect();
           renderOverrideList();
+          renderHiddenList();
           if (!changedPage) updateInspector();
         };
 
@@ -1773,6 +2135,8 @@
           updateStage();
           renderPageList();
           renderPageSelect();
+          renderOverrideList();
+          renderHiddenList();
           clearSelection();
 
           if (key === "settings") {
@@ -1909,8 +2273,27 @@
           selectElement(element);
         };
 
+        /**
+         * 选择模式下，鼠标按下组件就直接选中并进入拖拽。
+         * 之前要先点一下选中、再拖选框，真实鼠标很容易以为“拖不动”。
+         */
+        const onFramePointerDown = (event) => {
+          if (state.interaction || event.button !== 0 || state.drag) return;
+          const target = event.target;
+          if (!(target instanceof frameWindow.Element)) return;
+          // 选框和四角手柄自己处理 pointerdown，避免重复进入拖拽
+          if (target.closest("#__uit_overlay")) return;
+          const element = pickElement(target);
+          if (!element) return;
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
+          if (state.selected !== element) selectElement(element);
+          startMove(event);
+        };
+
         const onFrameMove = (event) => {
-          if (state.interaction || !overlay) return;
+          if (state.interaction || state.drag || !overlay) return;
           const target = event.target;
           if (!(target instanceof frameWindow.Element) || target.closest("#__uit_overlay")) {
             overlay.querySelector(".uit-hover").style.display = "none";
@@ -1971,6 +2354,7 @@
             baseY: translate[1] || 0,
             width: rect.width,
             height: rect.height,
+            moved: false,
             before: clone(state.overrides),
           };
           frameDoc.addEventListener("pointermove", onDragMove, true);
@@ -1996,6 +2380,7 @@
             baseY: translate[1] || 0,
             width: rect.width,
             height: rect.height,
+            moved: false,
             before: clone(state.overrides),
           };
           frameDoc.addEventListener("pointermove", onDragMove, true);
@@ -2008,6 +2393,7 @@
           event.preventDefault();
           const dx = event.clientX - state.drag.startX;
           const dy = event.clientY - state.drag.startY;
+          if (dx || dy) state.drag.moved = true;
           if (state.drag.mode === "move") {
             patchOverride({
               translate:
@@ -2043,10 +2429,12 @@
 
         const onDragEnd = () => {
           if (!state.drag) return;
+          const moved = state.drag.moved;
           frameDoc.removeEventListener("pointermove", onDragMove, true);
           frameDoc.removeEventListener("pointerup", onDragEnd, true);
           frameDoc.removeEventListener("pointercancel", onDragEnd, true);
           state.drag = null;
+          if (!moved) return;
           commitState();
           markDirty();
           setStatus("已更新位置/尺寸，记得保存到项目");
@@ -2055,6 +2443,7 @@
         const bindFrame = () => {
           if (!frameDoc || frameDoc.__uitBound) return;
           frameDoc.__uitBound = true;
+          frameDoc.addEventListener("pointerdown", onFramePointerDown, true);
           frameDoc.addEventListener("click", onFrameClick, true);
           frameDoc.addEventListener("pointermove", onFrameMove, true);
           frameDoc.addEventListener("keydown", onFrameKeyDown, true);
@@ -2091,6 +2480,7 @@
           applyOverrides();
           renderPageList();
           renderOverrideList();
+          renderHiddenList();
           updateInspector();
           updateUndoRedo();
           setStatus("已撤销");
@@ -2104,6 +2494,7 @@
           applyOverrides();
           renderPageList();
           renderOverrideList();
+          renderHiddenList();
           updateInspector();
           updateUndoRedo();
           setStatus("已重做");
@@ -2177,6 +2568,7 @@
           renderPageList();
           renderPageSelect();
           renderOverrideList();
+          renderHiddenList();
           updateStage();
         };
 
@@ -2187,6 +2579,18 @@
           });
 
           refs.pageSelect.addEventListener("change", () => goPage(refs.pageSelect.value));
+
+          refs.addComponent.addEventListener("click", (event) => {
+            event.stopPropagation();
+            refs.addMenu.hidden = !refs.addMenu.hidden;
+          });
+
+          refs.addMenu.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-add-kind]");
+            if (!button) return;
+            addComponent(button.dataset.addKind);
+            refs.addMenu.hidden = true;
+          });
 
           refs.pickMode.addEventListener("click", () => {
             state.pickMode = state.pickMode === "component" ? "fine" : "component";
@@ -2225,6 +2629,13 @@
             if (!refs.moreMenu.hidden && !refs.moreMenu.contains(event.target) && event.target !== refs.more) {
               refs.moreMenu.hidden = true;
             }
+            if (
+              !refs.addMenu.hidden &&
+              !refs.addMenu.contains(event.target) &&
+              event.target !== refs.addComponent
+            ) {
+              refs.addMenu.hidden = true;
+            }
           });
 
           refs.export.addEventListener("click", () => {
@@ -2251,6 +2662,7 @@
               applyOverrides();
               renderPageList();
               renderOverrideList();
+              renderHiddenList();
               updateInspector();
               updateUndoRedo();
               toast("已导入 " + state.overrides.length + " 条覆盖", "success");
@@ -2269,6 +2681,7 @@
             applyOverrides();
             renderPageList();
             renderOverrideList();
+            renderHiddenList();
             updateInspector();
             commitState();
             refs.moreMenu.hidden = true;
@@ -2282,6 +2695,7 @@
             applyOverrides();
             renderPageList();
             renderOverrideList();
+            renderHiddenList();
             updateInspector();
             commitState();
             refs.moreMenu.hidden = true;
@@ -2290,6 +2704,7 @@
 
           refs.clearSelection.addEventListener("click", clearSelection);
           refs.selectParent.addEventListener("click", selectParent);
+          refs.deleteElement.addEventListener("click", deleteSelected);
           refs.resetElement.addEventListener("click", () => {
             if (!state.selector) return;
             const existing = findOverride();
@@ -2297,7 +2712,18 @@
             else toast("当前元素没有覆盖");
           });
 
-          for (const field of Object.values(refs.fields)) {
+          for (const key of [
+            "width",
+            "height",
+            "x",
+            "y",
+            "fontSize",
+            "radius",
+            "padding",
+            "margin",
+            "gap",
+          ]) {
+            const field = refs.fields[key];
             field.addEventListener("input", () => {
               if (!state.selected) return;
               applyInspector();
@@ -2311,6 +2737,22 @@
               }
             });
           }
+
+          refs.fields.text.addEventListener("input", () => {
+            if (state.selected) applyCustomContent();
+          });
+          refs.fields.text.addEventListener("change", () => {
+            if (state.selected) {
+              applyCustomContent();
+              commitState();
+            }
+          });
+          refs.fields.action.addEventListener("change", () => {
+            if (state.selected) {
+              applyCustomContent();
+              commitState();
+            }
+          });
 
           window.addEventListener("resize", fitDevice);
           window.addEventListener("keydown", (event) => {
