@@ -137,7 +137,7 @@ function uiLayoutPlugin(): Plugin {
                 (item) =>
                   /^[a-z0-9-]{1,48}$/.test(item.page) &&
                   !!item.selector &&
-                  !/[{};@<>]/.test(item.selector) &&
+                  !/[{};@<]/.test(item.selector) &&
                   (Object.keys(item.props).length > 0 || item.hidden || !!item.custom),
               );
 

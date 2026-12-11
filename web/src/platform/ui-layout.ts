@@ -119,8 +119,8 @@ const normalizeOverride = (value: unknown): UiLayoutOverride | null => {
   if (!PAGE_KEY.test(page)) return null;
   if (mode !== "phone" && mode !== "tablet") return null;
   if (!selector || selector.length > 500) return null;
-  // 选择器只允许普通 CSS 语法，不允许大括号/分号/@ 规则
-  if (/[{};@<>]/.test(selector)) return null;
+  // 选择器只允许普通 CSS 语法；`>` 是调节器生成路径时的子代组合符，必须放行
+  if (/[{};@<]/.test(selector)) return null;
 
   const props: Record<string, string> = {};
   for (const [key, raw] of Object.entries(item.props ?? {})) {
