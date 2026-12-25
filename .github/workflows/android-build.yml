@@ -16,6 +16,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # 海外运行器不走阿里云镜像，直接用 google()/mavenCentral()
+      SPLAYER_OFFICIAL_REPOS: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v5
