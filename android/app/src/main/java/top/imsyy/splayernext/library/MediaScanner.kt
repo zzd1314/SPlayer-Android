@@ -105,7 +105,7 @@ class MediaScanner(private val context: Context) {
         val resolver = context.contentResolver
         val rootId = android.provider.DocumentsContract.getTreeDocumentId(treeUri)
         val children = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootId)
-        val files = mutableListOf<Pair<Uri, String>>()
+        val files = mutableListOf<TreeFile>()
 
         fun walk(dirUri: Uri, depth: Int) {
             if (depth > 12) return
@@ -113,6 +113,8 @@ class MediaScanner(private val context: Context) {
                 android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID,
                 android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME,
                 android.provider.DocumentsContract.Document.COLUMN_MIME_TYPE,
+                android.provider.DocumentsContract.Document.COLUMN_SIZE,
+                android.provider.DocumentsContract.Document.COLUMN_LAST_MODIFIED,
             )
             runCatching {
                 resolver.query(dirUri, projection, null, null, null)?.use { c ->
@@ -125,7 +127,11 @@ class MediaScanner(private val context: Context) {
                             val childDir = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
                             walk(childDir, depth + 1)
                         } else if (mime.startsWith("audio/") || name.isAudioName()) {
-                            files.add(childUri to name)
+                            val sizeIdx = c.getColumnIndex(android.provider.DocumentsContract.Document.COLUMN_SIZE)
+                            val modifiedIdx = c.getColumnIndex(android.provider.DocumentsContract.Document.COLUMN_LAST_MODIFIED)
+                            val size = if (sizeIdx >= 0 && !c.isNull(sizeIdx)) c.getLong(sizeIdx) else 0L
+                            val modified = if (modifiedIdx >= 0 && !c.isNull(modifiedIdx)) c.getLong(modifiedIdx) else 0L
+                            files.add(TreeFile(childUri, name, size, modified))
                         }
                     }
                 }
@@ -134,15 +140,16 @@ class MediaScanner(private val context: Context) {
         walk(children, 0)
 
         val result = mutableListOf<TrackEntity>()
-        files.forEachIndexed { index, (uri, name) ->
-            onProgress(index + 1, files.size, name)
-            val meta = readMetadata(uri)
-            val cover = extractCover(uri, uri.toString())
+        files.forEachIndexed { index, file ->
+            onProgress(index + 1, files.size, file.name)
+            val meta = readMetadata(file.uri)
+            val cover = extractCover(file.uri, file.uri.toString())
+            val mtime = file.lastModified.takeIf { it > 0 }
             result.add(
                 buildTrackEntity(
-                    path = uri.toString(),
-                    mediaUri = uri.toString(),
-                    title = meta.title ?: name.substringBeforeLast('.'),
+                    path = file.uri.toString(),
+                    mediaUri = file.uri.toString(),
+                    title = meta.title ?: file.name.substringBeforeLast('.'),
                     artist = meta.artist ?: "",
                     album = meta.album ?: "",
                     albumArtist = null,
@@ -150,12 +157,19 @@ class MediaScanner(private val context: Context) {
                     durationMs = meta.duration,
                     cover = cover,
                     file = null,
-                    codec = codecOf(meta.mime, name),
-                ).copy(fileSize = meta.size, scannedAt = nowMs()),
+                    codec = codecOf(meta.mime, file.name),
+                ).copy(
+                    fileSize = if (file.size > 0) file.size else meta.size,
+                    fileMtime = mtime,
+                    fileCtime = mtime,
+                    scannedAt = nowMs(),
+                ),
             )
         }
         return result
     }
+
+    private data class TreeFile(val uri: Uri, val name: String, val size: Long, val lastModified: Long)
 
     /** 读取标签 */
     fun readTags(uri: String): JSONObject {

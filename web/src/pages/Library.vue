@@ -2,8 +2,11 @@
 defineOptions({ name: "Library" });
 
 import type { PlaybackContext } from "@shared/types/player";
+import { ErrorCode } from "@shared/types/errors";
 import type { DropdownMenuItem } from "@/components/ui/SDropdownMenu.vue";
 import { useLibraryStore } from "@/stores/library";
+import { toast } from "@/composables/useToast";
+import { handleError } from "@/utils/errors";
 import SongList from "@/components/list/SongList.vue";
 import { formatFileSize } from "@/utils/format";
 import IconFolderOpen from "~icons/lucide/folder-open";
@@ -40,7 +43,12 @@ const handleFolderAdded = (): void => {
 
 const handleQuickAddFolder = async (): Promise<void> => {
   const res = await libraryStore.addScanDir();
-  if (res.success) libraryStore.startScan(false);
+  if (res.success) {
+    libraryStore.startScan(false);
+    return;
+  }
+  if (res.error === ErrorCode.SCAN_DIR_NESTED) toast.warning(t("library.nestedHint"));
+  else if (res.error) handleError(res.error);
 };
 
 // 播放全部

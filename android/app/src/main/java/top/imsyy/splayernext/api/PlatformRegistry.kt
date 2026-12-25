@@ -312,14 +312,18 @@ class NeteaseClient(private val config: ConfigRepository) {
                 )
                 val code = response.body.optInt("code", 801)
                 if (code == 803) {
-                    // 803 时 Set-Cookie 已进入 CookieJar，统一回写 config，
-                    // 避免旧会话覆盖新扫码账号。
-                    val live = Http.cookieHeader(base)
-                    if (live.isNotBlank()) {
-                        config.set("netease.cookie", live)
-                        Http.setCookie(base, live)
+                    // 803 时响应头里的 Set-Cookie 才是新会话凭据；
+                    // withCookie=false 的请求走无 CookieJar 的客户端，这里手动解析并合并回写。
+                    val updates = response.setCookies.mapNotNull { header ->
+                        header.substringBefore(';').trim().takeIf { it.contains('=') }
                     }
-                    response.body.put("cookie", live)
+                    val existing = config.string("netease.cookie").orEmpty()
+                    val merged = if (updates.isNotEmpty()) mergeCookies(existing, updates) else existing
+                    if (merged.isNotBlank()) {
+                        config.set("netease.cookie", merged)
+                        Http.setCookie(base, merged)
+                    }
+                    response.body.put("cookie", merged)
                 }
                 response.body
             }
@@ -393,13 +397,25 @@ class NeteaseClient(private val config: ConfigRepository) {
             .header("Cookie", cookie)
             .post(body)
             .build()
-        return Http.client.newCall(request).execute().use { response ->
+        return (if (withCookie) Http.client else Http.statelessClient).newCall(request).execute().use { response ->
             val text = response.body?.string().orEmpty()
             WeapiResponse(
                 if (text.isBlank()) JSONObject() else JSONObject(text),
                 response.headers("Set-Cookie"),
             )
         }
+    }
+
+    /** 用新下发的 cookie 覆盖同名项，保留旧会话里未被更新的项 */
+    private fun mergeCookies(existing: String, updates: List<String>): String {
+        val map = LinkedHashMap<String, String>()
+        fun put(pair: String) {
+            val index = pair.indexOf('=')
+            if (index > 0) map[pair.substring(0, index).trim()] = pair.substring(index + 1).trim()
+        }
+        existing.split(';').forEach { part -> if (part.isNotBlank()) put(part) }
+        updates.forEach { put(it) }
+        return map.entries.joinToString("; ") { "${it.key}=${it.value}" }
     }
 
     private fun aesEncrypt(text: String, key: String): String {

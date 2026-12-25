@@ -2,6 +2,8 @@
 import { useLibraryStore } from "@/stores/library";
 import { ErrorCode } from "@shared/types/errors";
 import { toast } from "@/composables/useToast";
+import { handleError } from "@/utils/errors";
+import { safDirName, safDisplayDir } from "@/utils/folderTree";
 import IconLucideFolder from "~icons/lucide/folder";
 import IconLucideFolderPlus from "~icons/lucide/folder-plus";
 import IconLucideTrash2 from "~icons/lucide/trash-2";
@@ -15,10 +17,12 @@ const emit = defineEmits<{
   (e: "removed", dir: string): void;
 }>();
 
-const folderName = (dir: string): string => {
-  const parts = dir.replace(/\\/g, "/").split("/").filter(Boolean);
-  return parts[parts.length - 1] || dir;
-};
+/** 目录名：SAF 取树文档末级目录名（primary:Download/stest → stest），普通路径取末段 */
+const folderName = (dir: string): string => safDirName(dir);
+
+/** 目录副标题：SAF 显示解码后的段路径（/Download/stest），普通路径原样显示 */
+const folderSubtitle = (dir: string): string =>
+  dir.startsWith("content://") ? `/${safDisplayDir(dir)}` : dir;
 
 const adding = ref(false);
 const removingDir = ref<string | null>(null);
@@ -34,7 +38,7 @@ const handleAdd = async (): Promise<void> => {
     } else if (res.error === ErrorCode.SCAN_DIR_NESTED) {
       toast.warning(t("library.nestedHint"));
     } else if (res.error) {
-      toast.error(res.error);
+      handleError(res.error);
     }
   } finally {
     adding.value = false;
@@ -70,7 +74,7 @@ onMounted(() => {
       <IconLucideFolder class="size-4 text-on-surface-variant shrink-0" />
       <div class="flex-1 min-w-0">
         <div class="text-sm truncate text-on-surface">{{ folderName(dir) }}</div>
-        <div class="text-xs truncate text-on-surface-variant/60">{{ dir }}</div>
+        <div class="text-xs truncate text-on-surface-variant/60">{{ folderSubtitle(dir) }}</div>
       </div>
       <SButton variant="ghost" size="small" @click="confirmRemove(dir)">
         <template #icon><IconLucideTrash2 /></template>

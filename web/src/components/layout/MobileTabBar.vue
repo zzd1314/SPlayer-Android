@@ -56,10 +56,10 @@ const go = (path: string): void => {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
-  height: calc(60px + env(safe-area-inset-bottom));
-  max-height: calc(60px + env(safe-area-inset-bottom));
+  height: calc(60px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
+  max-height: calc(60px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
   overflow: hidden;
-  padding: 6px 8px calc(7px + env(safe-area-inset-bottom));
+  padding: 6px 8px calc(7px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
   background: rgb(var(--s-surface-panel) / 0.88);
   border-top: 1px solid rgb(var(--s-on-surface) / 0.06);
   border-radius: 20px 20px 0 0;

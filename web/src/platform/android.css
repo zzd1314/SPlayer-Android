@@ -429,12 +429,12 @@
 
   /* 手机外壳：取消桌面侧栏后，内容区给底部导航和浮岛播放条留白 */
   .mobile-main-content {
-    padding-bottom: calc(52px + env(safe-area-inset-bottom) + 64px + 22px) !important;
+    padding-bottom: calc(52px + var(--sai-bottom) + 64px + 22px) !important;
   }
 
   /* 已有播放条时，主体区域直接截止到播放条上沿，避免底部留出整块黑色空白 */
   .player-shell.mobile-has-player-bar > .flex-1 {
-    margin-bottom: calc(126px + env(safe-area-inset-bottom)) !important;
+    margin-bottom: calc(126px + var(--sai-bottom)) !important;
   }
 
   .player-shell.mobile-has-player-bar main.mobile-main-content {
@@ -445,7 +445,7 @@
   .mobile-player-bar {
     left: 0 !important;
     right: 0 !important;
-    bottom: calc(52px + env(safe-area-inset-bottom) + 10px) !important;
+    bottom: calc(52px + var(--sai-bottom) + 10px) !important;
     padding: 0 12px !important;
     z-index: 55 !important;
   }
@@ -507,4 +507,81 @@
     display: block !important;
     font-size: 13px !important;
   }
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * 安全区（边到边）
+ *
+ * 原生层把状态栏 / 刘海 / 导航栏的安全区（CSS px）写到根元素的
+ * --safe-top / --safe-right / --safe-bottom / --safe-left；
+ * 没有注入时（桌面浏览器、iOS PWA）回退到 env(safe-area-inset-*)。
+ * 页面铺满整屏，只有会被系统栏或刘海压住的交互元素让出安全区，
+ * 背景始终延伸到屏幕边缘，不再出现顶部 / 两侧的白边。
+ * ───────────────────────────────────────────────────────────── */
+:root {
+  --sai-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  --sai-right: var(--safe-right, env(safe-area-inset-right, 0px));
+  --sai-bottom: var(--safe-bottom, env(safe-area-inset-bottom, 0px));
+  --sai-left: var(--safe-left, env(safe-area-inset-left, 0px));
+}
+
+/* 主界面外壳：状态栏 / 刘海区继续由页面背景铺满，内容整体让出安全区 */
+body.android .player-shell {
+  padding-top: var(--sai-top);
+  padding-right: var(--sai-right);
+  padding-left: var(--sai-left);
+}
+
+/* 全屏播放器顶栏：高度加上状态栏，左右避开横屏挖孔 */
+body.android [data-player-layout="top-bar"] {
+  height: calc(56px + var(--sai-top));
+  padding-top: var(--sai-top);
+  padding-right: calc(12px + var(--sai-right));
+  padding-left: calc(12px + var(--sai-left));
+}
+
+/* 全屏播放器底部条：避开手势条 / 导航栏 */
+body.android [data-player-layout="bottom-bar"]:not(.mobile-bottom-bar) {
+  height: calc(80px + var(--sai-bottom));
+  padding-bottom: var(--sai-bottom);
+  padding-right: calc(16px + var(--sai-right));
+  padding-left: calc(16px + var(--sai-left));
+}
+
+body.android .mobile-bottom-bar {
+  padding-bottom: calc(8px + var(--sai-bottom));
+  padding-right: calc(16px + var(--sai-right));
+  padding-left: calc(16px + var(--sai-left));
+}
+
+/* 横屏下的桌面布局：顶栏变高后，内容区与底栏同步让位 */
+@media (min-width: 641px) {
+  body.android .player-panel .absolute.top-14 {
+    top: calc(56px + var(--sai-top)) !important;
+  }
+
+  body.android .player-panel .absolute.bottom-20 {
+    bottom: calc(80px + var(--sai-bottom)) !important;
+  }
+
+  body.android .player-panel .absolute.bottom-16 {
+    bottom: calc(64px + var(--sai-bottom)) !important;
+  }
+
+  body.android .player-shell {
+    padding-bottom: var(--sai-bottom);
+  }
+}
+
+/* 手机侧栏抽屉：避开状态栏和挖孔 */
+body.android [data-drawer-content] {
+  padding-top: var(--sai-top);
+  padding-left: var(--sai-left);
+}
+
+/* 手机全屏设置页：顶部让出状态栏 */
+html[data-mobile-ui] body.android [data-dialog-content] .settings-side {
+  padding-top: calc(14px + var(--sai-top)) !important;
+  padding-left: calc(var(--m-ui-gutter) + var(--sai-left)) !important;
+  padding-right: calc(var(--m-ui-gutter) + var(--sai-right)) !important;
 }

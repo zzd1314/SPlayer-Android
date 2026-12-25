@@ -383,7 +383,8 @@ watch(page, () => {
 
 .mobile-legacy-body {
   position: absolute;
-  inset: 56px 0 0;
+  /* 顶栏高度 + 状态栏安全区（沉浸式下状态栏隐藏时安全区只剩刘海高度） */
+  inset: calc(56px + var(--sai-top, env(safe-area-inset-top, 0px))) 0 0;
   z-index: 2;
   touch-action: pan-y;
 }
@@ -400,7 +401,7 @@ watch(page, () => {
   align-items: center;
   justify-content: flex-start;
   gap: clamp(14px, 2.4vh, 24px);
-  padding: clamp(12px, 2.6vh, 26px) 16px calc(18px + env(safe-area-inset-bottom));
+  padding: clamp(12px, 2.6vh, 26px) 16px calc(18px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .mobile-legacy-cover {
@@ -721,7 +722,7 @@ watch(page, () => {
 .mobile-legacy-dots {
   position: absolute;
   left: 50%;
-  bottom: calc(8px + env(safe-area-inset-bottom));
+  bottom: calc(8px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -749,7 +750,7 @@ watch(page, () => {
 @media (max-height: 720px) {
   .mobile-legacy-info {
     gap: 12px;
-    padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+    padding: 12px 16px calc(14px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
   }
 
   .mobile-legacy-cover {

@@ -786,7 +786,7 @@
     "foldersDescription": "文件夹内歌曲增删自动同步",
     "removeFolder": "移除此目录",
     "removeFolderConfirm": "移除该目录后，其中的歌曲将从音乐库中删除！",
-    "nestedHint": "该目录与已添加目录嵌套，已自动跳过"
+    "nestedHint": "该目录已包含在已添加的目录中，无需重复添加"
   },
   "settings": {
     "title": "设置",
@@ -2532,6 +2532,7 @@
     "NETEASE_UNAVAILABLE": "该歌曲暂无可用音源",
     "SCAN_NO_DIRS": "未配置扫描目录",
     "SCAN_DIR_EXISTS": "该目录已存在",
+    "SCAN_DIR_NESTED": "该目录已包含在已添加的目录中，无需重复添加",
     "SCAN_DIR_NOT_FOUND": "目录不存在",
     "SCAN_DIR_NOT_SELECTED": "未选择目录",
     "TAG_READ_FAILED": "读取标签失败",

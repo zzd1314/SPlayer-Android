@@ -384,7 +384,8 @@ watch(
 
 .mobile-player-body {
   position: absolute;
-  top: 56px;
+  /* 顶栏高度 + 状态栏安全区（沉浸式下状态栏隐藏时安全区只剩刘海高度） */
+  top: calc(56px + var(--sai-top, env(safe-area-inset-top, 0px)));
   right: 0;
   bottom: 0;
   left: 0;
@@ -767,7 +768,7 @@ watch(
   width: 100%;
   max-width: 380px;
   margin: 0 auto;
-  padding: 2px 0 calc(4px + env(safe-area-inset-bottom));
+  padding: 2px 0 calc(4px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .mobile-apple-footer-actions {
@@ -787,7 +788,7 @@ watch(
 .mobile-apple-dots.is-floating {
   position: absolute;
   left: 50%;
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: calc(10px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
   transform: translateX(-50%);
 }
 

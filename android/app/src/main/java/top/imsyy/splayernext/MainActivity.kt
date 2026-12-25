@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.WindowManager
 import android.webkit.ConsoleMessage
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
@@ -23,6 +24,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.webkit.WebViewAssetLoader
@@ -35,6 +37,7 @@ import top.imsyy.splayernext.bridge.PickKind
 import top.imsyy.splayernext.lyric.DesktopLyricOverlay
 import top.imsyy.splayernext.util.Log
 import java.io.File
+import java.util.Locale
 
 /**
  * 主界面
@@ -51,6 +54,15 @@ class MainActivity : AppCompatActivity() {
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var desktopLyricOverlay: DesktopLyricOverlay? = null
     private var desktopLyricPending = false
+
+    /** 全屏播放器是否展开（展开时进入沉浸式，隐藏系统栏） */
+    private var playerExpanded = false
+
+    /** 最近一次收到的安全区（px），用于下发给渲染层的 CSS 变量 */
+    private var safeLeft = 0
+    private var safeTop = 0
+    private var safeRight = 0
+    private var safeBottom = 0
 
     private val appConfig get() = (application as SPlayerApp).container.config
 
@@ -107,12 +119,18 @@ class MainActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK && !cookie.isNullOrBlank()) {
             val container = (application as SPlayerApp).container
             container.platforms.setCookie("netease", cookie)
+            // 前端契约：window.api.apis.openLoginWeb 直接返回 { ok: true } | { ok: false, error }
+            // 桥接层会解包 data，所以这里把业务信封放进 data 里。
             router.resolve(
                 requestId,
-                JSONObject().put("ok", true).put("data", JSONObject().put("cookie", cookie)),
+                JSONObject().put("ok", true).put("data", JSONObject().put("ok", true)),
             )
         } else {
-            router.resolve(requestId, JSONObject().put("ok", false).put("error", "canceled"))
+            router.resolve(
+                requestId,
+                JSONObject().put("ok", true)
+                    .put("data", JSONObject().put("ok", false).put("error", "canceled")),
+            )
         }
     }
 
@@ -154,14 +172,24 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
             ),
         )
-        // Android 15 强制边到边：给内容让出状态栏 / 导航栏 / 刘海，避免顶栏被系统图标压住。
-        // 桌面端没有安全区概念，这里只补窗口内边距，不改动页面本身的布局。
+        // 边到边：根容器铺满整块屏幕，不再用 padding 给状态栏 / 刘海 / 导航栏让位。
+        // 以前那样做会在顶部和横屏两侧露出一条窗口底色（浅色主题下就是白边）。
+        // 安全区改为以 CSS 变量 --safe-* 下发给渲染层，由页面自己给交互元素留白；
+        // 只有输入法弹起时把 WebView 底部顶上去，等价 adjustResize。
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
             )
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            val keyboard = if (ime.bottom > 0) ime.bottom else 0
+            if (view.paddingBottom != keyboard) view.setPadding(0, 0, 0, keyboard)
+            updateSafeArea(
+                left = bars.left,
+                top = bars.top,
+                right = bars.right,
+                bottom = if (keyboard > 0) 0 else bars.bottom,
+            )
+            WindowInsetsCompat.CONSUMED
         }
         setContentView(root)
 
@@ -193,6 +221,12 @@ class MainActivity : AppCompatActivity() {
                 if (url.host == "appassets.androidplatform.net") return false
                 runCatching { startActivity(Intent(Intent.ACTION_VIEW, url)) }
                 return true
+            }
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                super.onPageFinished(view, url)
+                // 页面刷新 / 重建后根元素上的 CSS 变量会丢，重新下发一次安全区
+                applySafeAreaToWeb()
             }
 
             override fun onRenderProcessGone(
@@ -290,8 +324,16 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** 状态栏 / 导航栏跟随应用底色 */
+    /** 状态栏 / 导航栏透底，内容边到边铺满；图标深浅跟随应用主题 */
     private fun configureSystemBars() {
+        // 真正的边到边：WebView 画到状态栏、刘海和导航栏下面（Android 15 强制，低版本这里同样生效）
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -302,10 +344,62 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
+     * 把系统栏 / 刘海的安全区同步给渲染层（CSS px，写入根元素的 --safe-* 变量）。
+     * 横竖屏切换、系统栏显隐变化时 [onApplyWindowInsets] 会再次回调这里。
+     */
+    private fun updateSafeArea(left: Int, top: Int, right: Int, bottom: Int) {
+        if (left == safeLeft && top == safeTop && right == safeRight && bottom == safeBottom) return
+        safeLeft = left
+        safeTop = top
+        safeRight = right
+        safeBottom = bottom
+        applySafeAreaToWeb()
+    }
+
+    /** 将最近一次安全区写入页面；页面未就绪时静默失败，onPageFinished 会补发 */
+    private fun applySafeAreaToWeb() {
+        if (!::webView.isInitialized) return
+        val density = resources.displayMetrics.density.takeIf { it > 0f } ?: 1f
+        val js = String.format(
+            Locale.US,
+            "(function(){var s=document.documentElement&&document.documentElement.style;if(!s)return;" +
+                "s.setProperty('--safe-top','%.1fpx');s.setProperty('--safe-right','%.1fpx');" +
+                "s.setProperty('--safe-bottom','%.1fpx');s.setProperty('--safe-left','%.1fpx');})()",
+            safeTop / density,
+            safeRight / density,
+            safeBottom / density,
+            safeLeft / density,
+        )
+        webView.evaluateJavascript(js, null)
+    }
+
+    /**
+     * 全屏播放器展开 / 收起。
+     *
+     * 展开时进入沉浸式：隐藏状态栏和导航栏（边缘上滑临时唤出），横屏播歌时
+     * 顶部和两侧不再有系统栏占位；收起后恢复系统栏。
+     */
+    fun setPlayerExpanded(expanded: Boolean) {
+        playerExpanded = expanded
+        applyImmersiveMode()
+    }
+
+    private fun applyImmersiveMode() {
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        if (playerExpanded) {
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    /**
      * 渲染层主题变化时同步系统栏。
      *
      * Android 15 已强制边到边，statusBarColor/navigationBarColor 不再可靠；
-     * 这里由根容器铺满安全区并设置底色，同时切换状态栏图标的深浅。
+     * 页面本身铺满整屏，这里的底色只作为窗口 / 过渡时的兜底背景，并切换状态栏图标深浅。
      */
     fun applySystemTheme(payload: JSONObject) {
         val dark = payload.optBoolean("dark", true)
@@ -491,10 +585,12 @@ class MainActivity : AppCompatActivity() {
         val pending = pendingPick ?: return
         pendingPick = null
         if (uri == null) {
-            val data = if (pending.kind == PickKind.CONFIG_FILE) {
-                JSONObject().put("ok", false).put("reason", "canceled")
-            } else {
-                JSONObject.NULL
+            val data = when (pending.kind) {
+                PickKind.CONFIG_FILE -> JSONObject().put("ok", false).put("reason", "canceled")
+                PickKind.SCAN_DIR ->
+                    // 前端 addScanDir 契约：取消返回 { success: false, error: SCAN_DIR_NOT_SELECTED }
+                    JSONObject().put("success", false).put("error", "SCAN_DIR_NOT_SELECTED")
+                else -> JSONObject.NULL
             }
             router.resolve(pending.requestId, JSONObject().put("ok", true).put("data", data))
             return
@@ -502,12 +598,15 @@ class MainActivity : AppCompatActivity() {
         runCatching {
             when (pending.kind) {
                 PickKind.SCAN_DIR, PickKind.DOWNLOAD_DIR, PickKind.LYRIC_DIR, PickKind.CACHE_DIR -> {
-                    runCatching {
-                        contentResolver.takePersistableUriPermission(
-                            uri,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-                        )
-                    }
+                    // 部分存储提供方只授予只读权限，带写权限会整体失败导致重启后无法访问目录
+                    val readWrite = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    val readOnly = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    val persisted = runCatching {
+                        contentResolver.takePersistableUriPermission(uri, readWrite)
+                    }.isSuccess || runCatching {
+                        contentResolver.takePersistableUriPermission(uri, readOnly)
+                    }.isSuccess
+                    if (!persisted) Log.w("pick", "无法持久化目录访问权限: $uri")
                     router.onDirectoryPicked(pending.requestId, pending.kind, uri.toString())
                 }
                 PickKind.SAVE_FILE -> router.onSaveTarget(pending.requestId, uri)
@@ -532,6 +631,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         current = this
+        // 回到前台时系统栏可能被重新显示，播放页展开期间重新进入沉浸式
+        if (playerExpanded) applyImmersiveMode()
     }
 
     override fun onPause() {

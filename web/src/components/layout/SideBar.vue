@@ -423,7 +423,7 @@ onMounted(() => {
     flex: none;
     width: calc(100% - 24px);
     height: 44px;
-    margin: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    margin: 8px 12px calc(10px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
     padding: 0 14px;
     border: 1px solid rgb(255 255 255 / 0.08);
     border-radius: 14px;

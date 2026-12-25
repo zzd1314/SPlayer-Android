@@ -786,7 +786,7 @@
     "foldersDescription": "Songs are automatically synced when added or removed",
     "removeFolder": "Remove Directory",
     "removeFolderConfirm": "Removing this directory will delete its songs from the library!",
-    "nestedHint": "Folder is nested with an existing one; skipped"
+    "nestedHint": "This folder is already inside an added folder"
   },
   "settings": {
     "title": "Settings",
@@ -2532,6 +2532,7 @@
     "NETEASE_UNAVAILABLE": "No source is currently available for this track",
     "SCAN_NO_DIRS": "No scan directories configured",
     "SCAN_DIR_EXISTS": "Directory already exists",
+    "SCAN_DIR_NESTED": "This folder is already inside an added folder",
     "SCAN_DIR_NOT_FOUND": "Directory not found",
     "SCAN_DIR_NOT_SELECTED": "No directory selected",
     "TAG_READ_FAILED": "Failed to read tags",

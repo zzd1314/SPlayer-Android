@@ -590,7 +590,18 @@ class BridgeRouter(
                 args.optJSONObject(2) ?: JSONObject(),
             )
             "apis:clearSession" -> container.platforms.clearSession(args.optString(0))
-            "apis:setCookie" -> container.platforms.setCookie(args.optString(0), args.optString(1))
+            "apis:setCookie" -> {
+                val platform = args.optString(0)
+                val cookie = args.optString(1)
+                // 前端契约：window.api.apis.setCookie 返回 { ok: true } | { ok: false, error }
+                if (platform.isBlank() || cookie.isBlank()) {
+                    JSONObject().put("ok", false).put("error", "INVALID_COOKIE")
+                } else if (container.platforms.setCookie(platform, cookie)) {
+                    JSONObject().put("ok", true)
+                } else {
+                    JSONObject().put("ok", false).put("error", "UNSUPPORTED_PLATFORM")
+                }
+            }
 
             // ---------------- 正在播放 ----------------
             "nowPlaying:update" -> {
@@ -690,7 +701,12 @@ class BridgeRouter(
             "window:ready" -> true
             "window:startupComplete" -> true
             "window:startupFailed" -> null
-            "window:setPlayerExpanded" -> null
+            // 全屏播放器展开时进入沉浸式（隐藏状态栏 / 导航栏），收起后恢复
+            "window:setPlayerExpanded" -> {
+                val expanded = args.optBoolean(0, false)
+                withContext(Dispatchers.Main) { activity.setPlayerExpanded(expanded) }
+                null
+            }
             "window:setTheme" -> {
                 activity.applySystemTheme(args.optJSONObject(0) ?: JSONObject())
                 null
@@ -954,8 +970,9 @@ class BridgeRouter(
     fun onDirectoryPicked(requestId: String, kind: PickKind, uri: String) {
         when (kind) {
             PickKind.SCAN_DIR -> {
-                container.library.addScanDir(uri)
-                resolve(requestId, nativeOk(uri))
+                // 前端契约：addScanDir 返回 { success, data?, error? }
+                // （成功 data=目录 URI；重复/嵌套/取消分别返回 SCAN_DIR_EXISTS / SCAN_DIR_NESTED / SCAN_DIR_NOT_SELECTED）
+                resolve(requestId, nativeOk(container.library.addScanDir(uri)))
             }
             PickKind.DOWNLOAD_DIR -> {
                 container.downloads.setDir(uri)

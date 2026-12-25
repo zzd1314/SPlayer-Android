@@ -596,7 +596,7 @@ html[data-mobile-ui] .settings-nav nav svg {
 }
 
 html[data-mobile-ui] .settings-content {
-  padding: 14px var(--m-ui-gutter) calc(28px + env(safe-area-inset-bottom)) !important;
+  padding: 14px var(--m-ui-gutter) calc(28px + var(--sai-bottom, env(safe-area-inset-bottom, 0px))) !important;
   background: transparent !important;
   scrollbar-width: none;
 }

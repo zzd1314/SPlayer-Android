@@ -35,6 +35,23 @@ object Http {
             .build()
     }
 
+    /**
+     * 不挂 CookieJar 的客户端
+     *
+     * 用于扫码登录等需要「干净会话」的 weapi 请求：避免已持久化的旧 cookie
+     * 覆盖请求头里的匿名 cookie（os=pc; appver=...），导致二维码会话与轮询会话不一致。
+     */
+    val statelessClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .writeTimeout(30, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .followRedirects(true)
+            .cookieJar(CookieJar.NO_COOKIES)
+            .build()
+    }
+
     /** 读取某域名下的 cookie 串 */
     fun cookieHeader(url: String, fallback: String? = null): String =
         store?.cookieHeader(url)?.takeIf { it.isNotBlank() } ?: fallback.orEmpty()

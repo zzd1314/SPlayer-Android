@@ -224,7 +224,7 @@ onMounted(async () => {
                 <div class="flex-1 min-w-0">
                   <div class="text-sm font-medium truncate">{{ selectedFolder.name }}</div>
                   <div class="text-xs text-on-surface-variant/60 truncate">
-                    {{ selectedFolder.path }}
+                    {{ selectedFolder.displayPath ?? selectedFolder.path }}
                   </div>
                 </div>
                 <span class="shrink-0 flex items-center gap-1 text-xs text-on-surface-variant/60">
