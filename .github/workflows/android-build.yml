@@ -65,13 +65,6 @@ jobs:
         with:
           gradle-version: 8.9
 
-      - name: Use fixed debug keystore
-        # 让每次 CI 构建都使用与本地开发相同的调试签名，APK 才能覆盖安装在已有版本上
-        run: |
-          mkdir -p "$HOME/.android"
-          base64 -d android/ci/debug.keystore.b64 > "$HOME/.android/debug.keystore"
-          ls -l "$HOME/.android/debug.keystore"
-
       - name: Build debug APK
         working-directory: android
         run: |

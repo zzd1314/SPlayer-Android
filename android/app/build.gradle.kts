@@ -19,6 +19,17 @@ android {
         buildConfigField("String", "WEB_ENTRY", "\"https://appassets.androidplatform.net/assets/web/index.html\"")
     }
 
+    // 固定调试签名证书（仓库内 ci/debug-signing.pkcs12，口令为 Android 默认调试口令 android）：
+    // 本地与 GitHub Actions 构建共用同一把密钥，APK 才能互相覆盖安装、无需卸载。
+    signingConfigs {
+        create("fixedDebug") {
+            storeFile = rootProject.file("ci/debug-signing.pkcs12")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -29,6 +40,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("fixedDebug")
         }
     }
 
