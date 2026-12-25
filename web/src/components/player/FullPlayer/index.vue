@@ -182,6 +182,7 @@ provide(fullPlayerContextKey, {
         <BottomSpectrum
           v-if="isPlayerExpanded && visualizerMounted && settings.player.enableSpectrum"
           :show="isPlaying && immersive"
+          :class="{ 'spectrum-mobile-layer': isMobile }"
         />
         <component :is="currentLayout" v-bind="isMobile ? { variant: layout } : {}" />
       </div>

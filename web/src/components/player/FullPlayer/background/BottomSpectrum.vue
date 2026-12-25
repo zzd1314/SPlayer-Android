@@ -237,6 +237,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 移动端布局中背景层 z-0 / 遮罩层 z-1 会盖住频谱，抬到遮罩之上、正文之下 */
+.spectrum-mobile-layer {
+  z-index: 2 !important;
+}
+
 .spectrum-canvas {
   mask: linear-gradient(
     90deg,
