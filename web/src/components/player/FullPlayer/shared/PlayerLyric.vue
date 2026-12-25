@@ -14,6 +14,8 @@ const props = defineProps<{
   visible: boolean;
   /** 覆盖歌词当前行的纵向位置（0~1） */
   alignPosition?: number;
+  /** 强制指定歌词引擎（如播放页固定使用 AMLL 样式），不传时跟随设置 */
+  engine?: "physics" | "amll";
 }>();
 
 const status = useStatusStore();
@@ -170,6 +172,7 @@ const lyricSubFontSize = computed(() => {
         :initial-time="initialLyricTimeMs"
         :playing="status.isPlaying"
         :align-position="alignPosition"
+        :engine="engine"
         @seek="handleLyricSeek"
         @ready="onReady"
       />

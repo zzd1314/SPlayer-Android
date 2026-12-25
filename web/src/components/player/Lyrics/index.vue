@@ -13,6 +13,8 @@ const props = withDefaults(
     playing?: boolean;
     /** 覆盖全局歌词对齐位置（0~1），用于手机播放页把当前行放得更靠上 */
     alignPosition?: number;
+    /** 强制指定歌词引擎，不传时跟随设置里的歌词引擎 */
+    engine?: "physics" | "amll";
   }>(),
   {
     initialTime: 0,
@@ -26,6 +28,9 @@ const emit = defineEmits<{
 }>();
 
 const settings = useSettingsStore();
+
+/** 实际使用的歌词引擎：外部强制指定时优先，否则跟随设置 */
+const activeEngine = computed(() => props.engine ?? settings.lyric.engine);
 
 type LyricEngineInstance = {
   setCurrentTime: (time: number, isSeeking?: boolean) => void;
@@ -66,7 +71,7 @@ defineExpose({
 
 <template>
   <AMLLLyrics
-    v-if="settings.lyric.engine === 'amll'"
+    v-if="activeEngine === 'amll'"
     ref="activeEngineRef"
     :lyric-lines="props.lyricLines"
     :initial-time="props.initialTime"
