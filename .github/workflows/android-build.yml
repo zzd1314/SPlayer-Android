@@ -64,7 +64,14 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug --no-daemon --console=plain
+        run: |
+          set -o pipefail
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee ../gradle-build.log || {
+            grep -n -E "FAILURE|What went wrong|error:|e: |FAILED|Could not|Caused by|Unresolved|Could not resolve" ../gradle-build.log | head -40 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          }
 
       - name: Resolve version name
         id: ver
