@@ -629,6 +629,7 @@ class BridgeRouter(
             "system:listFonts" -> JSONArray(
                 listOf("系统默认", "sans-serif", "serif", "monospace", "sans-serif-condensed"),
             )
+            "system:isSystemDark" -> activity.isSystemDark()
             "system:toggleDevTools" -> {
                 android.webkit.WebView.setWebContentsDebuggingEnabled(true)
                 null
@@ -708,7 +709,9 @@ class BridgeRouter(
                 null
             }
             "window:setTheme" -> {
-                activity.applySystemTheme(args.optJSONObject(0) ?: JSONObject())
+                withContext(Dispatchers.Main) {
+                    activity.applySystemTheme(args.optJSONObject(0) ?: JSONObject())
+                }
                 null
             }
             "window:minimize", "window:hide" -> null
@@ -928,7 +931,10 @@ class BridgeRouter(
             "recognition:isSupported" -> true
             "recognition:start" -> {
                 val config = args.optJSONObject(0) ?: JSONObject()
-                recognition.start(config.optLong("durationMs", 8000L))
+                val durationMs = config.optLong("durationMs", 8000L)
+                withContext(Dispatchers.Main) {
+                    activity.runWithRecordPermission { recognition.start(durationMs) }
+                }
                 null
             }
             "recognition:cancel" -> {

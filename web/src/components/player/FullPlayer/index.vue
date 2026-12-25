@@ -47,7 +47,12 @@ watch(
 
 /** 手机竖屏使用按屏幕高度重排的移动布局，桌面端保持原布局 */
 const isMobile = useMediaQuery("(max-width: 640px)");
-const currentLayout = computed(() => (isMobile.value ? MobileLayout : LAYOUTS[layout.value]));
+/** 手机横屏（高度很窄）同样走重排后的移动布局，避免桌面布局被压扁重叠 */
+const isCompactLandscape = useMediaQuery("(max-height: 540px) and (orientation: landscape)");
+const useMobileLayout = computed(() => isMobile.value || isCompactLandscape.value);
+const currentLayout = computed(() =>
+  useMobileLayout.value ? MobileLayout : LAYOUTS[layout.value],
+);
 
 /** 歌词首帧就绪后在空闲时段创建可视化，避免布局测量与 WebGL 初始化争抢一帧 */
 const scheduleVisualizers = (): void => {
@@ -182,9 +187,12 @@ provide(fullPlayerContextKey, {
         <BottomSpectrum
           v-if="isPlayerExpanded && visualizerMounted && settings.player.enableSpectrum"
           :show="isPlaying && immersive"
-          :class="{ 'spectrum-mobile-layer': isMobile }"
+          :class="{ 'spectrum-mobile-layer': useMobileLayout }"
         />
-        <component :is="currentLayout" v-bind="isMobile ? { variant: layout } : {}" />
+        <component
+          :is="currentLayout"
+          v-bind="useMobileLayout ? { variant: isMobile ? layout : 'classic' } : {}"
+        />
       </div>
     </Transition>
   </Teleport>

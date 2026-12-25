@@ -496,8 +496,8 @@ html[data-mobile-ui] [data-dialog-content]:has(.settings-shell) > div.flex-1 {
 
 html[data-mobile-ui] [data-dialog-content]:has(.settings-shell) > button.absolute {
   z-index: 30;
-  top: 12px !important;
-  right: 12px !important;
+  top: calc(12px + var(--sai-top, env(safe-area-inset-top, 0px))) !important;
+  right: calc(12px + var(--sai-right, env(safe-area-inset-right, 0px))) !important;
   background: rgb(var(--s-on-surface) / 0.06);
   backdrop-filter: blur(8px);
 }

@@ -127,6 +127,9 @@ const api = {
     onOpenSettings: (callback: (payload: unknown) => void) =>
       subscribe("system:openSettings", callback),
     listFonts: () => call("system:listFonts"),
+    isSystemDark: () => call<boolean>("system:isSystemDark"),
+    onSystemDarkChange: (callback: (dark: boolean) => void) =>
+      subscribe("system:darkModeChange", callback),
     fetchRemoteBytes: (url: string) => call("system:fetchRemoteBytes", url),
     saveFile: (data: ArrayBuffer, defaultName: string, title: string) =>
       call("system:saveFile", toBase64(data), defaultName, title),

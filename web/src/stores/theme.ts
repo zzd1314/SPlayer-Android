@@ -38,8 +38,12 @@ export const useThemeStore = defineStore(
       appearanceStyle.value === "image" && !imageBackground.src ? "solid" : appearanceStyle.value,
     );
 
-    /** 系统暗色偏好 */
-    const systemDark = usePreferredDark();
+    /** 浏览器 / WebView 的系统暗色偏好 */
+    const preferredDark = usePreferredDark();
+    /** 原生层上报的系统暗色状态（Android WebView 的 prefers-color-scheme 不可靠） */
+    const nativeSystemDark = ref<boolean | null>(null);
+    /** 系统暗色偏好：原生可用时以原生为准 */
+    const systemDark = computed(() => nativeSystemDark.value ?? preferredDark.value);
 
     /** 当前是否为暗色 */
     const isDark = computed(() => {
@@ -71,6 +75,28 @@ export const useThemeStore = defineStore(
       return DEFAULT_PRIMARY;
     });
 
+    /** 把明暗状态同步给原生状态栏 / 导航栏（图标深浅 + 窗口兜底底色） */
+    const syncSystemBars = (): void => {
+      const setSystemTheme = (window as any).api?.window?.setSystemTheme;
+      if (typeof setSystemTheme !== "function") return;
+      const surface = getComputedStyle(document.documentElement)
+        .getPropertyValue("--s-surface")
+        .trim()
+        .split(/\s+/);
+      const channels = surface.slice(0, 3).map((value) => Number(value));
+      const background =
+        channels.length === 3 && channels.every((value) => Number.isFinite(value))
+          ? `#${channels
+              .map((value) =>
+                Math.min(255, Math.max(0, Math.round(value))).toString(16).padStart(2, "0"),
+              )
+              .join("")}`
+          : isDark.value
+            ? "#101014"
+            : "#f6f6f6";
+      Promise.resolve(setSystemTheme({ dark: isDark.value, background })).catch(() => undefined);
+    };
+
     /** 应用主题到 DOM */
     const apply = (): void => {
       const useSolid =
@@ -82,6 +108,7 @@ export const useThemeStore = defineStore(
         : generatePalette(effectiveColor.value, isDark.value, effectiveGlobalTint.value);
       applyThemeToDOM(palette, coverColor.value, isDark.value);
       document.documentElement.dataset.appearanceStyle = effectiveStyle.value;
+      syncSystemBars();
     };
 
     /** 循环切换主题模式 */
@@ -125,6 +152,19 @@ export const useThemeStore = defineStore(
     const init = (): void => {
       if (typeof customColor.value !== "string" || !customColor.value.startsWith("#")) {
         customColor.value = DEFAULT_PRIMARY;
+      }
+      // Android WebView 无法可靠跟随系统明暗：向原生查询并订阅系统暗色变化
+      const systemApi = (window as any).api?.system;
+      if (typeof systemApi?.isSystemDark === "function") {
+        systemApi
+          .isSystemDark()
+          .then((value: unknown) => {
+            if (typeof value === "boolean") nativeSystemDark.value = value;
+          })
+          .catch(() => undefined);
+        systemApi.onSystemDarkChange?.((dark: unknown) => {
+          nativeSystemDark.value = dark === true || dark === "true";
+        });
       }
       // 启动时若已有背景图
       if (imageBackground.src) void refreshImageColor(imageBackground.src);

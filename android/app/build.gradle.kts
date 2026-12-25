@@ -12,8 +12,8 @@ android {
         applicationId = "top.imsyy.splayernext"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.3.9"
+        versionCode = 14
+        versionName = "1.4.0"
 
         // 与桌面端一致的渲染层入口
         buildConfigField("String", "WEB_ENTRY", "\"https://appassets.androidplatform.net/assets/web/index.html\"")

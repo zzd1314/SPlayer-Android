@@ -3,6 +3,7 @@ package top.imsyy.splayernext
 import android.annotation.SuppressLint
 import android.Manifest
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -91,6 +92,17 @@ class MainActivity : AppCompatActivity() {
     private val requestPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { }
+
+    /** 听歌识曲按需申请的录音权限结果回调 */
+    private var pendingRecordAction: (() -> Unit)? = null
+
+    private val recordPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) {
+        val action = pendingRecordAction
+        pendingRecordAction = null
+        action?.invoke()
+    }
 
     /** 从“显示在其他应用上层”设置页返回 */
     private val overlayPermission = registerForActivityResult(
@@ -324,6 +336,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::router.isInitialized) {
+            router.emit("system:darkModeChange", if (isNightMode(newConfig)) "true" else "false")
+        }
+    }
+
+    private fun isNightMode(config: Configuration): Boolean =
+        (config.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** 当前系统是否处于深色模式（网页端「跟随系统」主题使用） */
+    fun isSystemDark(): Boolean = isNightMode(resources.configuration)
+
+    /** 按需申请录音权限（听歌识曲）；未授权时也回调，由服务返回权限错误 */
+    fun runWithRecordPermission(action: () -> Unit) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            action()
+            return
+        }
+        pendingRecordAction = action
+        recordPermission.launch(Manifest.permission.RECORD_AUDIO)
+    }
+
     /** 状态栏 / 导航栏透底，内容边到边铺满；图标深浅跟随应用主题 */
     private fun configureSystemBars() {
         // 真正的边到边：WebView 画到状态栏、刘海和导航栏下面（Android 15 强制，低版本这里同样生效）
@@ -340,7 +377,7 @@ class MainActivity : AppCompatActivity() {
             window.isNavigationBarContrastEnforced = false
             window.isStatusBarContrastEnforced = false
         }
-        applySystemTheme(JSONObject().put("dark", true))
+        applySystemTheme(JSONObject().put("dark", isSystemDark()))
     }
 
     /**
@@ -496,10 +533,9 @@ class MainActivity : AppCompatActivity() {
         showDesktopLyricNow()
     }
 
-    /** 启动时申请必要权限：媒体音频 + 通知 */
+    /** 启动时申请必要权限：媒体音频 + 通知（录音权限仅在听歌识曲时按需申请） */
     private fun requestStartupPermissions() {
         val permissions = mutableListOf<String>()
-        permissions.add(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             permissions.add(android.Manifest.permission.READ_MEDIA_AUDIO)
             permissions.add(android.Manifest.permission.POST_NOTIFICATIONS)

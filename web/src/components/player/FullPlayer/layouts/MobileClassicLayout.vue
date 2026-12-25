@@ -216,7 +216,8 @@ const closePlayer = (): void => {
 <style scoped>
 .mobile-legacy-player {
   position: absolute;
-  inset: -56px 0 0;
+  /* 上探整个顶栏 + 状态栏/刘海安全区，避免顶部露出后面播放器背景形成色带 */
+  inset: calc(-56px - var(--sai-top, env(safe-area-inset-top, 0px))) 0 0;
   overflow: hidden;
   color: rgb(var(--s-cover));
 }
@@ -364,7 +365,93 @@ const closePlayer = (): void => {
   color: rgb(var(--s-cover) / 0.72);
 }
 
-@media (max-height: 720px) {
+
+/* 手机横屏：左侧封面 / 信息 / 进度 / 控制，右侧整列无框歌词 */
+@media (orientation: landscape) and (max-height: 540px) {
+  .mobile-legacy-main {
+    display: grid;
+    grid-template-columns: minmax(0, 44%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(16px, 3.2vw, 40px);
+    row-gap: clamp(4px, 1.1vh, 8px);
+    padding: clamp(4px, 1.2vh, 10px) clamp(18px, 3vw, 40px)
+      calc(clamp(6px, 1.4vh, 12px) + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  .mobile-legacy-cover {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: center;
+    width: min(44vh, 28vw);
+    border-radius: 18px;
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / 0.18),
+      0 12px 30px rgb(0 0 0 / 0.4);
+  }
+
+  .mobile-legacy-data {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: center;
+    width: 100%;
+    max-width: min(100%, 420px);
+  }
+
+  .mobile-legacy-data :deep(.player-data) {
+    gap: 2px;
+    font-size: 12px;
+  }
+
+  .mobile-legacy-data :deep(.player-data .text-\[2em\]) {
+    font-size: 1.5em;
+  }
+
+  .mobile-legacy-lyric {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: stretch;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .mobile-legacy-lyric :deep(.lyric-area) {
+    font-size: clamp(15px, 4.2vh, 22px) !important;
+  }
+
+  .mobile-legacy-progress {
+    grid-column: 1;
+    grid-row: 4;
+    justify-self: center;
+    width: min(100%, 400px);
+  }
+
+  .mobile-legacy-controls {
+    grid-column: 1;
+    grid-row: 5;
+    justify-self: center;
+    width: min(100%, 400px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 400px) {
+  .mobile-legacy-cover {
+    width: min(36vh, 22vw);
+    border-radius: 14px;
+  }
+
+  .mobile-legacy-main {
+    row-gap: 3px;
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+
+  .mobile-legacy-lyric :deep(.lyric-area) {
+    font-size: clamp(14px, 4vh, 18px) !important;
+  }
+}
+@media (orientation: portrait) and (max-height: 720px) {
   .mobile-legacy-main {
     gap: 8px;
     padding: 8px 16px calc(12px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
