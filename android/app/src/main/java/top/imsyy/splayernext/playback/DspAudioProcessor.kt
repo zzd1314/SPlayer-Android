@@ -256,7 +256,8 @@ class DspAudioProcessor : BaseAudioProcessor() {
     companion object {
         const val BAND_COUNT = 10
         private const val FFT_SIZE = 1024
-        private const val FFT_BINS = 64
+        /** 与渲染层 BottomSpectrum 约定一致：128 段 */
+        private const val FFT_BINS = 128
 
         /** 峰值滤波系数（RBJ cookbook），返回 [b0,b1,b2,a1,a2]，已按 a0 归一 */
         private fun peakingCoefficients(

@@ -61,6 +61,7 @@ class PlayerController(
     private var exo: ExoPlayer? = null
     private var ticker: Job? = null
     private var fadeJob: Job? = null
+    private var fftJob: Job? = null
 
     /** 播放代次，用于核对提前到达的曲尾事件 */
     private var generation = 0L
@@ -265,6 +266,39 @@ class PlayerController(
         emitStatus()
     }
 
+    /** 频谱推送：20Hz 把 DSP 计算出的频谱发给渲染层（渲染层监听 player:event 的 fftData） */
+    private fun emitFftData() {
+        val spectrum = dsp.getSpectrum()
+        val left = JSONArray()
+        val right = JSONArray()
+        for (value in spectrum) {
+            val sample = value.toDouble()
+            left.put(sample)
+            right.put(sample)
+        }
+        eventSink?.invoke(
+            JSONObject().apply {
+                put("type", "fftData")
+                put("data", JSONObject().put("ldata", left).put("rdata", right))
+            },
+        )
+    }
+
+    private fun startFftTicker() {
+        if (fftJob?.isActive == true) return
+        fftJob = scope.launch {
+            while (isActive) {
+                if (dsp.fftEnabled && exo?.isPlaying == true) emitFftData()
+                delay(50)
+            }
+        }
+    }
+
+    private fun stopFftTicker() {
+        fftJob?.cancel()
+        fftJob = null
+    }
+
     // ---------------------------------------------------------------------
     // 对外能力
     // ---------------------------------------------------------------------
@@ -459,6 +493,7 @@ class PlayerController(
 
     fun setFftEnabled(enabled: Boolean): JSONObject {
         dsp.fftEnabled = enabled
+        if (enabled) startFftTicker() else stopFftTicker()
         return ipcOk()
     }
 

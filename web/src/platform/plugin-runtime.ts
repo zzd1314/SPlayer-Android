@@ -337,10 +337,15 @@ const createHostApi = (entry: RuntimeEntry): HostApi => {
       entry.handlers.set(action, handler as (req: AnyRecord) => unknown);
     },
     log: {
+      // 插件脚本习惯直接调用 console.log，这里必须补齐 log（以及常用的 trace/dir），
+      // 否则会报 "console.log is not a function" 导致插件加载失败
+      log: (...args) => console.log(`[plugin:${entry.id}]`, ...args),
       debug: (...args) => console.debug(`[plugin:${entry.id}]`, ...args),
       info: (...args) => console.info(`[plugin:${entry.id}]`, ...args),
       warn: (...args) => console.warn(`[plugin:${entry.id}]`, ...args),
       error: (...args) => console.error(`[plugin:${entry.id}]`, ...args),
+      trace: (...args) => console.debug(`[plugin:${entry.id}]`, ...args),
+      dir: (...args) => console.log(`[plugin:${entry.id}]`, ...args),
     },
     storage: {
       get: async (key) => readJson(storageKey(entry.id, key), null),

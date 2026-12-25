@@ -360,7 +360,14 @@ const api = {
     resolve: async (_track: unknown, _source: string): Promise<string | null> => null,
   },
   theme: {
-    pickBackgroundImage: () => call("theme:pickBackgroundImage"),
+    // 原生返回 { path, dataUrl }，而渲染层按桌面端契约期望拿到一个可直接赋给 img.src 的字符串
+    pickBackgroundImage: async (): Promise<string> => {
+      const result = await call<{ path?: string; dataUrl?: string } | string>(
+        "theme:pickBackgroundImage",
+      );
+      if (typeof result === "string") return result;
+      return result?.path || result?.dataUrl || "";
+    },
     clearBackgroundImages: () => call("theme:clearBackgroundImages"),
   },
   cache: {

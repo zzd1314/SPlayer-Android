@@ -385,7 +385,7 @@ class BridgeRouter(
             "player:getVolume" -> player.getVolume()
             "player:setFadeDuration" -> player.setFadeDuration(args.optLong(0, 200))
             "player:getFadeDuration" -> player.getFadeDuration()
-            "player:getStatus" -> ipcOk(player.statusJson())
+            "player:getStatus" -> withContext(Dispatchers.Main) { ipcOk(player.statusJson()) }
             "player:getStreamInfo" -> player.getStreamInfo()
             "player:getFftData" -> player.getFftData()
             "player:setFftEnabled" -> player.setFftEnabled(args.optBoolean(0, false))
@@ -400,7 +400,7 @@ class BridgeRouter(
             "player:setPitch" -> player.setPitch(args.optDouble(0, 0.0))
             "player:setPitchSync" -> player.setPitchSync(args.optBoolean(0, false))
             "player:setPauseOnDeviceSwitch" -> ipcOk()
-            "player:reinit" -> ipcOk(player.statusJson())
+            "player:reinit" -> withContext(Dispatchers.Main) { ipcOk(player.statusJson()) }
             "player:getOutputDevices" -> player.getOutputDevices()
             "player:getDefaultDeviceName" -> player.getDefaultDeviceName()
             "player:setOutputDevice" -> player.setOutputDevice(args.optString(0))
