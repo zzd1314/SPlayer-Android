@@ -1,8 +1,6 @@
 package top.imsyy.splayernext.playback
 
 import android.content.Context
-import com.arthenica.ffmpegkit.FFmpegKit
-import com.arthenica.ffmpegkit.ReturnCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import top.imsyy.splayernext.util.Log
@@ -14,8 +12,9 @@ import java.security.MessageDigest
  *
  * Media3 内置解码器覆盖 MP3/AAC/FLAC/Opus/Vorbis/WAV 等常见格式，
  * 但 APE、WMA、DSD（dsf/dff）、TAK、WavPack 这类格式在 Android 上没有系统解码器。
- * 桌面端靠 Rust 侧 symphonia + ffmpeg 解决，这里用打包进 APK 的 FFmpeg 先把它们
- * 转成 PCM WAV 缓存到应用目录，再交给 ExoPlayer 播放，行为上等价。
+ * 桌面端靠 Rust 侧 symphonia + ffmpeg 解决，这里用随包的轻量 FFmpeg
+ * （android/ffmpeg/，只含音频解码组件）先转成 PCM WAV 缓存到应用目录，
+ * 再交给 ExoPlayer 播放，行为上等价。
  */
 object Transcoder {
 
@@ -44,22 +43,21 @@ object Transcoder {
         val output = File(cacheDir, "$key.wav")
         if (output.exists() && output.length() > 44) return@withContext output.absolutePath
 
-        val command = buildString {
-            append("-y -hide_banner -loglevel error ")
-            append("-i ")
-            append(quote(input.absolutePath))
-            append(" -vn -acodec pcm_s16le -ar 44100 -ac 2 ")
-            append(quote(output.absolutePath))
-        }
-        val session = runCatching { FFmpegKit.execute(command) }.getOrElse { error ->
-            Log.w("transcode", "FFmpeg 启动失败: ${error.message}")
+        if (!AudioDecoder.isAvailable) {
+            Log.w("transcode", "原生解码库不可用，跳过转码 ${input.name}")
             return@withContext null
         }
-        if (ReturnCode.isSuccess(session.returnCode) && output.exists()) {
+        val code = runCatching {
+            AudioDecoder.decode(input.absolutePath, output.absolutePath, 44100, 2)
+        }.getOrElse { error ->
+            Log.w("transcode", "解码异常 ${input.name}: ${error.message}")
+            return@withContext null
+        }
+        if (code == 0 && output.exists() && output.length() > 44) {
             Log.i("transcode", "已解码 ${input.name} → ${output.name}")
             output.absolutePath
         } else {
-            Log.w("transcode", "解码失败 ${input.name}: ${session.failStackTrace ?: session.output}")
+            Log.w("transcode", "解码失败 ${input.name}: code=$code")
             runCatching { output.delete() }
             null
         }
@@ -70,8 +68,6 @@ object Transcoder {
         if (!needsTranscode(source)) return source
         return ensureDecoded(context, source) ?: source
     }
-
-    private fun quote(path: String): String = "\"" + path.replace("\"", "\\\"") + "\""
 
     private fun md5(value: String): String {
         val digest = MessageDigest.getInstance("MD5").digest(value.toByteArray())

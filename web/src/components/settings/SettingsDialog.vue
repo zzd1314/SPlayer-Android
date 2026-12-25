@@ -20,6 +20,7 @@ onBeforeUnmount(() => unsubscribe());
     width="min(1024px, calc(100vw - 40px))"
     height="75vh"
     destroy-on-close
+    :auto-focus="false"
   >
     <Suspense>
       <SettingsContent class="h-full" />

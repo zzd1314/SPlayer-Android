@@ -1,1 +1,0 @@
-export{t as searchSettings}from"./searchSettings-DCrYVUGq.js";

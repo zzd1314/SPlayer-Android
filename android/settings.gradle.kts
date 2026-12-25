@@ -17,8 +17,6 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        // 仓库内置依赖（ffmpeg-kit 已从 Maven Central / JitPack 下架，仅本地保留）
-        maven(url = uri("local-maven"))
         if (System.getenv("SPLAYER_OFFICIAL_REPOS") != "1") {
             maven("https://maven.aliyun.com/repository/google")
             maven("https://maven.aliyun.com/repository/public")

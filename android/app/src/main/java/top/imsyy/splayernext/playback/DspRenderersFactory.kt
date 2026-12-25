@@ -11,8 +11,8 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
  * 渲染器工厂
  *
  * 把 [DspAudioProcessor] 挂到 AudioSink 上，实现均衡器与频谱。
- * 同时优先使用扩展解码器（如随包集成的 FFmpeg 扩展），
- * 以覆盖 APE / WMA / ALAC 等平台原生不支持的格式。
+ * APE / WMA 等平台不支持格式的兜底解码由 [Transcoder] 转码后交给 ExoPlayer；
+ * 保留扩展解码器优先与解码器回退开关，便于将来接入扩展解码库。
  */
 @UnstableApi
 class DspRenderersFactory(

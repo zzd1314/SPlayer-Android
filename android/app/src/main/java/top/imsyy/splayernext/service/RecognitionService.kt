@@ -6,8 +6,6 @@ import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import com.arthenica.ffmpegkit.FFmpegKit
-import com.arthenica.ffmpegkit.ReturnCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -17,6 +15,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import top.imsyy.splayernext.data.AppDatabase
+import top.imsyy.splayernext.playback.AudioDecoder
 import top.imsyy.splayernext.util.Log
 import java.io.File
 import java.security.MessageDigest
@@ -243,11 +242,12 @@ class RecognitionService(
         val wav = File(cacheDir, "${md5("$id|$source")}.wav")
         if (!wav.exists() || wav.length() < 1024) {
             val input = File(source.removePrefix("file://"))
-            if (!input.exists()) return null
-            val command = "-y -hide_banner -loglevel error -i \"${input.absolutePath}\" " +
-                "-vn -ac 1 -ar $TARGET_RATE -acodec pcm_s16le \"${wav.absolutePath}\""
-            val session = runCatching { FFmpegKit.execute(command) }.getOrNull() ?: return null
-            if (!ReturnCode.isSuccess(session.returnCode) || !wav.exists()) {
+            if (!input.exists() || !AudioDecoder.isAvailable) return null
+            val code = runCatching {
+                AudioDecoder.decode(input.absolutePath, wav.absolutePath, TARGET_RATE, 1)
+            }.getOrDefault(-1)
+            if (code != 0 || !wav.exists() || wav.length() < 1024) {
+                Log.w("recognition", "解码失败: code=$code")
                 runCatching { wav.delete() }
                 return null
             }

@@ -29,6 +29,8 @@ export interface SDialogProps {
   destroyOnClose?: boolean;
   /** 自定义固定层级 */
   zIndex?: number;
+  /** 打开时是否把焦点移到弹窗内第一个可聚焦元素；关闭则改为聚焦弹窗容器（移动端不会一打开就弹软键盘） */
+  autoFocus?: boolean;
 }
 
 const props = withDefaults(defineProps<SDialogProps>(), {
@@ -39,6 +41,7 @@ const props = withDefaults(defineProps<SDialogProps>(), {
   height: "auto",
   lazy: true,
   destroyOnClose: false,
+  autoFocus: true,
 });
 
 const DESTROY_DELAY_MS = 180;
@@ -99,6 +102,13 @@ const setOpen = (val: boolean): void => {
   isOpen.value = val;
   emit("update:open", val);
 };
+
+// reka-ui 的 FocusScope 默认聚焦弹窗内第一个可聚焦元素；阻止后由派发该事件的容器（tabindex=-1）接住焦点
+const onOpenAutoFocus = (event: Event): void => {
+  if (props.autoFocus) return;
+  event.preventDefault();
+  (event.target as HTMLElement | null)?.focus();
+};
 </script>
 
 <template>
@@ -121,6 +131,7 @@ const setOpen = (val: boolean): void => {
       <DialogContent
         data-dialog-content
         :style="[containerStyle, { zIndex: activeZIndex }]"
+        @open-auto-focus="onOpenAutoFocus"
         :class="[
           'fixed left-1/2 -translate-x-1/2',
           top ? '' : 'top-1/2 -translate-y-1/2',

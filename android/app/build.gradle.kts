@@ -12,11 +12,17 @@ android {
         applicationId = "top.imsyy.splayernext"
         minSdk = 26
         targetSdk = 35
-        versionCode = 14
-        versionName = "1.4.0"
+        versionCode = 15
+        versionName = "1.4.1"
 
         // 与桌面端一致的渲染层入口
         buildConfigField("String", "WEB_ENTRY", "\"https://appassets.androidplatform.net/assets/web/index.html\"")
+
+        // 只打包 arm64-v8a：APK 体积大头是原生解码库，逐架构线性增长；
+        // x86 / x86_64 只服务模拟器，armeabi-v7a 的 32 位专属机型在 minSdk 26 之后已很少见。
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     // 固定调试签名证书（仓库内 ci/debug-signing.pkcs12，口令为 Android 默认调试口令 android）：
@@ -86,7 +92,7 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-hls:1.5.1")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("com.arthenica:ffmpeg-kit-audio:6.0-2")
+    // 兜底解码：随包裁剪版 FFmpeg（libsplayer_audio.so，见 android/ffmpeg/），替代 ffmpeg-kit
     implementation("androidx.media:media:1.7.0")
 
     implementation("androidx.room:room-runtime:2.6.1")

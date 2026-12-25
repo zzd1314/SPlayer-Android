@@ -14,9 +14,11 @@ splayer-android/
 │  ├─ src/platform/         安卓桥接：bridge / android-api / plugin-runtime / mock / boot
 │  └─ dist/                 构建产物（已生成，并已打包进 APK assets）
 ├─ android/                 Android 工程
+│  ├─ ffmpeg/               随包裁剪版 FFmpeg：组件清单、JNI 封装、构建脚本、主机侧测试
 │  └─ app/src/main/
 │     ├─ assets/web/        上面的 dist 产物
 │     ├─ assets/defaults/   桌面端默认配置
+│     ├─ jniLibs/arm64-v8a/ libsplayer_audio.so（预编译，约 2.1 MB）
 │     └─ java/top/imsyy/splayernext/
 │        ├─ bridge/         JsBridge + BridgeRouter（225 个通道）
 │        ├─ playback/       Media3 播放器、DSP 均衡器/FFT、前台服务、FFmpeg 兜底解码
@@ -38,19 +40,21 @@ splayer-android/
 
 ## 直接安装
 
-从 [Releases](https://github.com/zzd1314/SPlayer-Android/releases/latest) 下载 `SPlayerNext-1.3.5-android.apk`（约 86 MB，minSdk 26 / Android 8.0+；体积主要来自内置 FFmpeg 音频解码库）。仓库内不提交 APK，构建产物仍会输出到本地 `dist/`。
+从 [Releases](https://github.com/zzd1314/SPlayer-Android/releases/latest) 下载 `SPlayerNext-1.4.1-android.apk`（约 15 MB，minSdk 26 / Android 8.0+，仅 arm64-v8a）。1.4.0 及更早的版本约 87 MB，且额外包含 x86 / armeabi-v7a。仓库内不提交 APK，构建产物仍会输出到本地 `dist/`。
 
 ```bash
-adb install -r SPlayerNext-1.3.5-android.apk
+adb install -r SPlayerNext-1.4.1-android.apk
 ```
+
+x86_64 模拟器（MuMu 等）依靠系统自带的 ARM 指令转译运行，原生 x86 / x86_64 设备无法安装。
 
 首次启动按提示授予「音乐和音频」权限；应用会自动扫一遍 MediaStore，也可以到「设置 → 本地曲库」添加 SAF 目录。
 
 ## 快速构建
 
-已用 JDK 21 + Android SDK 35 实际编译通过（`assembleDebug` 成功，产物内含 327 个渲染层资源）。
+已用 JDK 21 + Android SDK 35 实际编译通过（`assembleDebug` 成功，产物内含 331 个渲染层资源）。
 
-前置：JDK 17+、Android SDK Platform 35、Build-Tools 35。
+前置：JDK 17+、Android SDK Platform 35、Build-Tools 35。原生解码库已预编译在 `jniLibs/` 里，构建 APK **不需要 NDK**；只有调整 `android/ffmpeg/` 下的解码组件时才需要 NDK r27c 重新构建，方法见 [`android/ffmpeg/README.md`](android/ffmpeg/README.md)。
 
 ```bash
 cd android
@@ -108,7 +112,7 @@ npm run dev
 | MCP Server | 已实现：JSON-RPC（initialize / tools/list / tools/call），5 个工具：now-playing、控制播放、搜索、按 ID 播放、统计 |
 | Last.fm | 已实现：Token 授权（浏览器确认 + 轮询）、Now Playing、Scrobble（半曲/4 分钟）、Love、断开 |
 | 应用更新 | 已实现：清单检查、APK 下载（进度事件）、系统安装器、发布页，状态结构对齐桌面端 |
-| APE / WMA / ALAC / DSD / TAK / WV | 已实现：内置 FFmpeg（ffmpeg-kit-audio）转 PCM 缓存后交给 ExoPlayer |
+| APE / WMA / ALAC / DSD / TAK / WV | 已实现：随包裁剪版 FFmpeg（`libsplayer_audio.so`，约 2.1 MB）转 PCM 缓存后交给 ExoPlayer |
 | 听歌识曲（recognition） | 已实现：`AudioRecord` 采集 3–15 秒，8 kHz 重采样 + 12 维 chroma 本地曲库匹配，返回 top3，事件流含实时电平 |
 | AI 混音（automix） | 已实现：内置 DSP 节拍/能量交叉淡入淡出，`automix:getStatus` 返回 `ready`，下载/取消接口可用 |
 | 繁简转换 | 已实现：`opencc-js`，s2t/t2s/s2tw/tw2s/s2hk/hk2s/s2twp/tw2sp/t2tw/tw2t/t2hk/hk2t/jp2t/t2jp 全部可用 |
@@ -175,3 +179,5 @@ curl -X POST http://127.0.0.1:14559/mcp \
 ## 许可证
 
 本项目是 [SPlayer-Next](https://github.com/SPlayer-Dev/SPlayer-Next) 的 Android 移植，遵循上游的 **GNU Affero General Public License v3.0（AGPL-3.0）**，详见 [LICENSE](LICENSE)。分发修改版或通过网络提供服务时，请同样遵守 AGPL-3.0 的源码开放要求。
+
+APK 内还带有第三方组件 **[FFmpeg](https://ffmpeg.org/) 7.1.6**（LGPL-2.1-or-later），编译为 `libsplayer_audio.so`，仅用于 APE / WMA / DSD 等格式的兜底解码。它以独立共享库的形式随应用分发，未链接任何外部库。对应的源码与构建配方见 [`android/ffmpeg/`](android/ffmpeg/README.md)：其中 `components.sh` 列出所用的版本与组件清单，`build.sh` 会下载官方源码并校验 sha256 后构建，用户可据此自行构建兼容版本替换该库。
