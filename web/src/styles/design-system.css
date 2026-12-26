@@ -1,0 +1,80 @@
+/**
+ * 全局 UI 设计规范（SPlayer-Android）
+ *
+ * 统一间距、字号、圆角、触控目标、动效时长与层级，并用 --ds-* 语义变量
+ * 为亮色 / 暗色主题分别提供可读的文本、卡片、边框和阴影。
+ * 只新增变量与低侵入的通用规则，不改变原有业务组件的结构。
+ */
+
+:root {
+  /* 间距：4px 基准刻度 */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 20px;
+  --ds-space-6: 24px;
+  --ds-space-8: 32px;
+  --ds-space-10: 40px;
+
+  /* 圆角 */
+  --ds-radius-sm: 10px;
+  --ds-radius-md: 14px;
+  --ds-radius-lg: 20px;
+  --ds-radius-cover: 22px;
+  --ds-radius-pill: 999px;
+
+  /* 触控 */
+  --ds-touch: 44px;
+  --ds-touch-primary: 48px;
+
+  /* 动效 */
+  --ds-dur-fast: 120ms;
+  --ds-dur-base: 180ms;
+  --ds-dur-panel: 240ms;
+  --ds-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* 层级（与现有实现保持同量级，不随意抬高） */
+  --ds-z-nav: 40;
+  --ds-z-mini: 55;
+  --ds-z-overlay: 200;
+
+  /* 语义色（暗色默认值） */
+  --ds-text-1: rgb(var(--s-on-surface));
+  --ds-text-2: rgb(var(--s-on-surface) / 0.68);
+  --ds-text-3: rgb(var(--s-on-surface) / 0.5);
+  --ds-surface-card: rgb(var(--s-on-surface) / 0.05);
+  --ds-surface-card-strong: rgb(var(--s-on-surface) / 0.08);
+  --ds-border-subtle: rgb(var(--s-on-surface) / 0.09);
+  --ds-shadow-card: 0 10px 30px rgb(0 0 0 / 0.2);
+}
+
+html:not(.dark) {
+  /* 亮色主题下适度提高次级文字与边框对比度，避免发灰、看不清 */
+  --ds-text-2: rgb(var(--s-on-surface) / 0.72);
+  --ds-text-3: rgb(var(--s-on-surface) / 0.56);
+  --ds-surface-card: rgb(var(--s-on-surface) / 0.045);
+  --ds-surface-card-strong: rgb(var(--s-on-surface) / 0.075);
+  --ds-border-subtle: rgb(var(--s-on-surface) / 0.11);
+  --ds-shadow-card: 0 8px 24px rgb(0 0 0 / 0.08);
+}
+
+/* 触控设备：去除点击延迟，统一按压反馈 */
+html[data-mobile-ui] button,
+html[data-mobile-ui] [role="button"],
+html[data-mobile-ui] [role="radio"] {
+  touch-action: manipulation;
+}
+
+/* 亮色主题下卡片和边界保持克制但可辨认 */
+html:not(.dark) [data-ui="player-bar-inner"].mobile-player-inner {
+  border-color: rgb(var(--s-on-surface) / 0.1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

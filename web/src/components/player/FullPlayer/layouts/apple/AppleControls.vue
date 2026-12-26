@@ -81,11 +81,14 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
 </script>
 
 <template>
-  <div class="w-full flex flex-col gap-[1.6vh] text-[max(2vh,14px)]">
+  <div class="w-full flex flex-col gap-[clamp(10px,1.45vh,16px)] text-[clamp(14px,1.8vh,18px)]">
     <!-- 标题与歌手 -->
     <div class="flex items-center gap-3 leading-[1.25em]">
       <div class="flex-1 min-w-0">
-        <SMarquee fit class="max-w-full font-medium tracking-[0.4px] text-cover/90">
+        <SMarquee
+          fit
+          class="max-w-full font-medium tracking-[0.4px] text-[clamp(18px,2.15vh,22px)] text-cover/90"
+        >
           {{ displayTrack?.title }}
           <IconSpExplicit
             v-if="displayTrack?.explicit && !settings.preset.hideExplicitTag"
@@ -93,7 +96,7 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
             class="shrink-0 ml-1 size-[0.85em] translate-y-[0.05em] text-cover/70"
           />
         </SMarquee>
-        <div class="truncate tracking-[0.4px] text-cover/45">
+        <div class="mt-0.5 truncate tracking-[0.4px] text-[clamp(14px,1.55vh,16px)] leading-[1.35] text-cover/50">
           <template v-if="artists.length">
             <template v-for="(artist, index) in artists" :key="artist.id ?? index">
               <span
@@ -117,7 +120,7 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
         type="cover"
         variant="secondary"
         circle
-        :size="32"
+        :size="36"
         :disabled="!hasTrack || !fav.isSupported(displayTrack)"
         @click="fav.toggle(displayTrack)"
       >
@@ -137,7 +140,7 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
         @select="onMenuSelect"
       >
         <template #trigger>
-          <SButton type="cover" variant="secondary" circle :size="32">
+          <SButton type="cover" variant="secondary" circle :size="36">
             <template #icon><IconLucideEllipsis /></template>
           </SButton>
         </template>
@@ -158,14 +161,14 @@ const { items: menuItems, handleSelect: onMenuSelect } = useTrackMenu(toRef(medi
         @drag-end="onSeekDragEnd"
       />
       <div
-        class="mt-1.5 h-[1.5em] grid grid-cols-[1fr_auto_1fr] items-center text-[max(1.5vh,13px)] font-medium tabular-nums"
+        class="mt-1.5 h-[1.5em] grid grid-cols-[1fr_auto_1fr] items-center text-[clamp(12.5px,1.45vh,14px)] font-medium tabular-nums"
       >
         <span class="text-cover/50 cursor-pointer select-none" @click="toggleTimeFormat">
           {{ timeDisplay[0] }}
         </span>
         <span
           v-if="quality || status.transitioning"
-          class="inline-grid place-items-center overflow-hidden px-1.5 py-0.5 rounded-[4px] text-[max(1.5vh,13px)] leading-none text-cover/80 transition-colors duration-200"
+          class="inline-grid place-items-center overflow-hidden px-1.5 py-0.5 rounded-[4px] text-[clamp(12.5px,1.45vh,14px)] leading-none text-cover/80 transition-colors duration-200"
           :class="status.transitioning ? 'cursor-default' : 'cursor-pointer bg-cover/15'"
           @click="!status.transitioning && (status.audioInfoOpen = true)"
         >

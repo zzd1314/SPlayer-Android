@@ -818,6 +818,8 @@ export const getActiveDeviceId = (): string | null => {
  * 若开启了独立记忆且该设备有记录，恢复并下发；若为新设备，则将当前音量保存为初始记忆
  */
 export const applySavedVolumeForActiveDevice = async (): Promise<void> => {
+  // Android 的音量由系统媒体流统一管理，不再用设备记忆覆盖系统音量
+  if (window.api.system.platform === "android") return;
   const settings = useSettingsStore();
   if (!settings.player.rememberDeviceVolume) return;
   const activeId = getActiveDeviceId();
@@ -841,11 +843,13 @@ export const applySavedVolumeForActiveDevice = async (): Promise<void> => {
 export const setVolume = async (vol: number): Promise<void> => {
   const result = await window.api.player.setVolume(vol);
   if (result.success) {
-    useStatusStore().volume = vol;
+    // Android 会按系统媒体音量档位量化并回传实际值
+    const applied = typeof result.data === "number" ? result.data : vol;
+    useStatusStore().volume = applied;
     const settings = useSettingsStore();
     if (settings.player.rememberDeviceVolume) {
       const activeId = getActiveDeviceId();
-      if (activeId) setDeviceVolume(activeId, vol);
+      if (activeId) setDeviceVolume(activeId, applied);
     }
   }
 };
@@ -1558,8 +1562,16 @@ export const initPlayer = async (): Promise<void> => {
   );
   // 兼容移除“不循环”前持久化的旧状态
   if ((status.repeatMode as string) === "off") status.repeatMode = "list";
-  // 恢复上次的音量和播放模式到主进程
-  await window.api.player.setVolume(status.volume);
+  // Android 音量与系统媒体流双向同步：启动时读取系统音量，避免覆盖系统当前值
+  if (window.api.system.platform === "android") {
+    const volumeResult = await window.api.player.getVolume();
+    if (volumeResult.success && typeof volumeResult.data === "number") {
+      status.volume = volumeResult.data;
+    }
+  } else {
+    // 其他平台恢复上次的音量到主进程
+    await window.api.player.setVolume(status.volume);
+  }
   syncPlayMode();
   const { loudnessNormalization, equalizer } = settings.system.player;
   // 应用音量均衡配置

@@ -40,10 +40,10 @@ splayer-android/
 
 ## 直接安装
 
-从 [Releases](https://github.com/zzd1314/SPlayer-Android/releases/latest) 下载 `SPlayerNext-1.4.1-android.apk`（约 15 MB，minSdk 26 / Android 8.0+，仅 arm64-v8a）。1.4.0 及更早的版本约 87 MB，且额外包含 x86 / armeabi-v7a。仓库内不提交 APK，构建产物仍会输出到本地 `dist/`。
+从 [Releases](https://github.com/zzd1314/SPlayer-Android/releases/latest) 下载 `SPlayerNext-1.4.2-android.apk`（约 15 MB，minSdk 26 / Android 8.0+，仅 arm64-v8a）。1.4.0 及更早的版本约 87 MB，且额外包含 x86 / armeabi-v7a。仓库内不提交 APK，构建产物仍会输出到本地 `dist/`。
 
 ```bash
-adb install -r SPlayerNext-1.4.1-android.apk
+adb install -r SPlayerNext-1.4.2-android.apk
 ```
 
 x86_64 模拟器（MuMu 等）依靠系统自带的 ARM 指令转译运行，原生 x86 / x86_64 设备无法安装。

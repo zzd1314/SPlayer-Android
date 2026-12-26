@@ -77,7 +77,7 @@ const showComments = (): void => {
           type="cover"
           variant="ghost"
           circle
-          :size="40"
+          :size="44"
           :disabled="!hasTrack || !fav.isSupported(displayTrack)"
           @click="fav.toggle(displayTrack)"
         >
@@ -92,7 +92,7 @@ const showComments = (): void => {
           type="cover"
           variant="ghost"
           circle
-          :size="40"
+          :size="44"
           :disabled="!hasTrack"
           @click="showComments"
         >
@@ -103,7 +103,7 @@ const showComments = (): void => {
           type="cover"
           variant="ghost"
           circle
-          :size="40"
+          :size="44"
           @click="displayTrack && openPicker([displayTrack])"
         >
           <template #icon><IconLucideListPlus /></template>
@@ -117,7 +117,7 @@ const showComments = (): void => {
           @select="onDownloadSelect"
         >
           <template #trigger>
-            <SButton type="cover" variant="ghost" circle :size="40">
+            <SButton type="cover" variant="ghost" circle :size="44">
               <template #icon><IconLucideDownload /></template>
             </SButton>
           </template>
@@ -154,11 +154,13 @@ const showComments = (): void => {
     </div>
 
     <!-- 主控制 -->
-    <div class="flex items-center justify-center gap-4 mt-1">
+    <div class="mobile-bottom-main flex items-center justify-center gap-4 mt-1">
       <SButton
+        class="mobile-bottom-secondary"
         type="cover"
         variant="ghost"
         circle
+        :size="44"
         @click="
           fmMode
             ? player.dislikeFmTrack()
@@ -175,18 +177,21 @@ const showComments = (): void => {
         </template>
       </SButton>
       <SButton
+        class="mobile-bottom-secondary"
         type="cover"
         variant="ghost"
         circle
+        :size="44"
         :disabled="!hasTrack || fmMode"
         @click="player.prevTrack()"
       >
         <template #icon><IconLucideSkipBack /></template>
       </SButton>
       <SButton
+        class="mobile-bottom-play"
         type="cover"
         variant="secondary"
-        size="large"
+        :size="54"
         circle
         :loading="isLoading"
         :disabled="!hasTrack && !isLoading"
@@ -200,18 +205,22 @@ const showComments = (): void => {
         </template>
       </SButton>
       <SButton
+        class="mobile-bottom-secondary"
         type="cover"
         variant="ghost"
         circle
+        :size="44"
         :disabled="!hasTrack"
         @click="player.nextTrack()"
       >
         <template #icon><IconLucideSkipForward /></template>
       </SButton>
       <SButton
+        class="mobile-bottom-secondary"
         type="cover"
         variant="ghost"
         circle
+        :size="44"
         :disabled="fmMode"
         :class="fmMode ? 'opacity-40' : 'opacity-100'"
         @click="player.cycleRepeatMode()"
@@ -226,3 +235,32 @@ const showComments = (): void => {
   </div>
   <PlaylistPickerDialog v-model:open="pickerOpen" :mode="pickerMode" :tracks="pickerTracks" />
 </template>
+
+<style scoped>
+.mobile-bottom-bar {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.38), transparent);
+}
+
+/* 矮屏横屏：减少底部操作区占用的高度，把空间留给歌词和封面 */
+@media (orientation: landscape) and (max-height: 540px) {
+  .mobile-bottom-bar {
+    padding-top: 0;
+  }
+
+  .mobile-bottom-main {
+    margin-top: 2px;
+    gap: 10px;
+  }
+
+  .mobile-bottom-main .mobile-bottom-secondary {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .mobile-bottom-main .mobile-bottom-play {
+    width: 46px !important;
+    height: 46px !important;
+  }
+}
+</style>
+

@@ -2,6 +2,20 @@ import { describe, expect, it } from "vitest";
 import type { NeteaseSong } from "@shared/types/platform/netease";
 import { songToTrack } from "./netease";
 
+describe("NCM封面尺寸", () => {
+  it("接口自带缩略图尺寸时按列表与高清分别替换", () => {
+    const song = {
+      id: 1,
+      name: "歌曲",
+      al: { picUrl: "http://p1.music.126.net/cover.jpg?param=200y200" },
+    } as unknown as NeteaseSong;
+
+    const track = songToTrack(song);
+    expect(track.cover).toBe("https://p1.music.126.net/cover.jpg?param=300y300");
+    expect(track.coverOriginal).toBe("https://p1.music.126.net/cover.jpg?param=1024y1024");
+  });
+});
+
 describe("NCM歌曲歌手格式化", () => {
   it.each(["ar", "artists"])("过滤 %s 中的空名称，保留有效歌手", (field) => {
     const song = {

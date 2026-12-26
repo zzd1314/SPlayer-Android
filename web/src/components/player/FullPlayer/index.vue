@@ -48,7 +48,9 @@ watch(
 /** 手机竖屏使用按屏幕高度重排的移动布局，桌面端保持原布局 */
 const isMobile = useMediaQuery("(max-width: 640px)");
 /** 手机横屏（高度很窄）同样走重排后的移动布局，避免桌面布局被压扁重叠 */
-const isCompactLandscape = useMediaQuery("(max-height: 540px) and (orientation: landscape)");
+const isCompactLandscape = useMediaQuery(
+  "(max-width: 1200px) and (max-height: 540px) and (orientation: landscape)",
+);
 const useMobileLayout = computed(() => isMobile.value || isCompactLandscape.value);
 const currentLayout = computed(() =>
   useMobileLayout.value ? MobileLayout : LAYOUTS[layout.value],
@@ -189,10 +191,8 @@ provide(fullPlayerContextKey, {
           :show="isPlaying && immersive"
           :class="{ 'spectrum-mobile-layer': useMobileLayout }"
         />
-        <component
-          :is="currentLayout"
-          v-bind="useMobileLayout ? { variant: isMobile ? layout : 'classic' } : {}"
-        />
+        <!-- 手机竖屏、手机横屏统一遵循用户选择的布局，不再因横屏宽度回退 classic -->
+        <component :is="currentLayout" v-bind="useMobileLayout ? { variant: layout } : {}" />
       </div>
     </Transition>
   </Teleport>

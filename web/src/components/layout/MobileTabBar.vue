@@ -60,12 +60,10 @@ const go = (path: string): void => {
   max-height: calc(60px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
   overflow: hidden;
   padding: 6px 8px calc(7px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
-  background: rgb(var(--s-surface-panel) / 0.88);
+  background: rgb(var(--s-surface-panel) / 0.97);
   border-top: 1px solid rgb(var(--s-on-surface) / 0.06);
   border-radius: 20px 20px 0 0;
-  box-shadow: 0 -12px 32px rgb(0 0 0 / 0.22);
-  backdrop-filter: blur(24px) saturate(1.5);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: 0 -8px 20px rgb(0 0 0 / 0.14);
 }
 
 .mobile-tab-item {
@@ -75,12 +73,12 @@ const go = (path: string): void => {
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-height: 46px;
+  min-height: 48px;
   border: 0;
   border-radius: 14px;
   background: transparent;
-  color: rgb(var(--s-on-surface) / 0.44);
-  font-size: 10px;
+  color: rgb(var(--s-on-surface) / 0.54);
+  font-size: 10.5px;
   font-weight: 500;
   letter-spacing: 0.02em;
   line-height: 1;

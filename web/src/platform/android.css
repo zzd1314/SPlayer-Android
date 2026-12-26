@@ -486,18 +486,21 @@
   }
 
   .nav-header-left {
-    flex: 1 1 auto !important;
+    flex: 0 1 auto !important;
     min-width: 0 !important;
   }
 
   .nav-search-root {
-    flex: 1 1 auto !important;
+    flex: 0 1 auto !important;
     min-width: 0 !important;
+    max-width: min(52vw, 230px) !important;
   }
 
   .nav-search-trigger {
     flex: 1 1 auto !important;
     width: auto !important;
+    min-width: 0 !important;
+    max-width: 168px !important;
     padding-left: 13px !important;
     padding-right: 10px !important;
     justify-content: flex-start !important;
@@ -506,6 +509,26 @@
   .nav-search-placeholder {
     display: block !important;
     font-size: 13px !important;
+  }
+}
+
+/* 窄屏手机：搜索框收成 40px 圆形图标，给「听歌识曲」与头像留出充足间距 */
+@media (max-width: 430px) {
+  .nav-search-root {
+    flex: 0 0 auto !important;
+    max-width: none !important;
+  }
+
+  .nav-search-trigger {
+    flex: 0 0 40px !important;
+    width: 40px !important;
+    max-width: 40px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+  }
+
+  .nav-search-placeholder {
+    display: none !important;
   }
 }
 

@@ -32,6 +32,12 @@ export const withPicSize = (url: string | undefined, size = 300): string | undef
   if (!url) return undefined;
   // WebView 页面运行在 https 源下，网易云旧图床仍会返回 http，必须升级避免被混合内容拦截
   const secureUrl = url.replace(/^http:\/\//i, "https://");
+  // 接口偶尔自带缩略图尺寸（如 ?param=200y200），按调用方要求替换，避免高清封面仍拿到小图
+  const sizedUrl = secureUrl.replace(
+    /([?&]param=)\d+y\d+/i,
+    `$1${size}y${size}`,
+  );
+  if (sizedUrl !== secureUrl) return sizedUrl;
   if (secureUrl.includes("?param=")) return secureUrl;
   return `${secureUrl}?param=${size}y${size}`;
 };

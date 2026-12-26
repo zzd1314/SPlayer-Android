@@ -110,12 +110,12 @@ const closePlayer = (): void => {
     <div class="mobile-legacy-scrim" />
 
     <PlayerTopBar mobile>
-      <template #right>
+      <template #left>
         <SButton
           type="cover"
           variant="ghost"
           circle
-          :size="40"
+          :size="44"
           :aria-label="t('player.collapse')"
           @click="closePlayer"
         >
@@ -133,6 +133,7 @@ const closePlayer = (): void => {
       <section v-else class="mobile-legacy-main">
         <div class="mobile-legacy-cover">
           <PlayerCover class="size-full" />
+          <div class="mobile-legacy-cover-shade" aria-hidden="true" />
         </div>
 
         <div class="mobile-legacy-data">
@@ -226,7 +227,7 @@ const closePlayer = (): void => {
   position: absolute;
   inset: -10%;
   z-index: 0;
-  filter: blur(58px) brightness(0.46) saturate(1.35);
+  filter: blur(46px) brightness(0.68) saturate(1.3);
   transform: scale(1.16);
   pointer-events: none;
 }
@@ -236,8 +237,19 @@ const closePlayer = (): void => {
   inset: 0;
   z-index: 1;
   background:
-    linear-gradient(to bottom, rgb(0 0 0 / 0.02), rgb(0 0 0 / 0.16) 46%, rgb(0 0 0 / 0.5)),
-    radial-gradient(circle at 50% 30%, rgb(0 0 0 / 0), rgb(0 0 0 / 0.34));
+    linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.32),
+      transparent 11%,
+      rgb(0 0 0 / 0.02) 26%,
+      rgb(0 0 0 / 0.15) 34%,
+      rgb(0 0 0 / 0.44) 40%,
+      rgb(0 0 0 / 0.56) 46%,
+      rgb(0 0 0 / 0.58) 54%,
+      rgb(0 0 0 / 0.52) 72%,
+      rgb(0 0 0 / 0.54) 100%
+    ),
+    radial-gradient(circle at 50% 30%, rgb(0 0 0 / 0), rgb(0 0 0 / 0.22));
   pointer-events: none;
 }
 
@@ -260,24 +272,66 @@ const closePlayer = (): void => {
   flex-direction: column;
   align-items: center;
   gap: clamp(8px, 1.4vh, 14px);
-  padding: clamp(8px, 1.6vh, 16px) 18px calc(14px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
+  padding: 0 0 calc(14px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
+/* 经典默认：封面从屏幕最顶端铺满，高度约半屏，底部淡出到同图模糊层 */
 .mobile-legacy-cover {
   position: relative;
-  width: min(44vw, 22vh);
-  aspect-ratio: 1;
+  z-index: 1;
+  width: 100%;
+  height: clamp(260px, 50dvh, 600px);
+  aspect-ratio: auto;
   flex: none;
+  margin-top: calc(-56px - var(--sai-top, env(safe-area-inset-top, 0px)));
   overflow: hidden;
-  border-radius: 24px;
-  box-shadow:
-    0 2px 4px rgb(0 0 0 / 0.18),
-    0 22px 56px rgb(0 0 0 / 0.44);
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 50%,
+    rgb(0 0 0 / 0.82) 64%,
+    rgb(0 0 0 / 0.42) 78%,
+    rgb(0 0 0 / 0.08) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 50%,
+    rgb(0 0 0 / 0.82) 64%,
+    rgb(0 0 0 / 0.42) 78%,
+    rgb(0 0 0 / 0.08) 90%,
+    transparent 100%
+  );
+}
+
+/* 封面自身下缘压暗，避免封面底部的原图文字透到歌名/歌手下方形成重影 */
+.mobile-legacy-cover-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    transparent 58%,
+    rgb(7 8 12 / 12%) 66%,
+    rgb(7 8 12 / 72%) 73%,
+    rgb(7 8 12 / 94%) 80%,
+    rgb(7 8 12 / 97%) 88%,
+    rgb(7 8 12 / 98%) 100%
+  );
 }
 
 .mobile-legacy-data {
+  position: relative;
+  z-index: 2;
   flex: none;
   width: 100%;
+  margin-top: clamp(-132px, -12dvh, -96px);
+  padding: 0 18px;
 }
 
 .mobile-legacy-data :deep(.player-data) {
@@ -285,6 +339,7 @@ const closePlayer = (): void => {
   font-size: 14px;
   align-items: stretch;
   text-align: left;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.65);
 }
 
 .mobile-legacy-data :deep(.player-data > .flex:first-child) {
@@ -293,7 +348,17 @@ const closePlayer = (): void => {
 
 .mobile-legacy-data :deep(.player-data > .flex:first-child > .min-w-0) {
   flex: 1 1 auto;
-  max-width: calc(100% - 104px);
+  max-width: calc(100% - 144px);
+}
+
+/* 歌曲行内操作（收藏 / 加歌单 / 更多）保证 44px 触控面积 */
+.mobile-legacy-data :deep(.player-data > .flex:first-child > div:last-child) {
+  gap: 0;
+}
+
+.mobile-legacy-data :deep(.player-data .s-button) {
+  width: var(--ds-touch, 44px) !important;
+  height: var(--ds-touch, 44px) !important;
 }
 
 .mobile-legacy-data :deep(.player-data .text-\[2em\]) {
@@ -313,6 +378,7 @@ const closePlayer = (): void => {
   flex-direction: column;
   width: 100%;
   min-height: 0;
+  padding: 0 18px;
   overflow: hidden;
 }
 
@@ -333,6 +399,8 @@ const closePlayer = (): void => {
   gap: 8px;
   width: 100%;
   max-width: 440px;
+  padding: 0 18px;
+  box-sizing: border-box;
 }
 
 .mobile-legacy-time {
@@ -348,6 +416,8 @@ const closePlayer = (): void => {
   flex: none;
   width: 100%;
   max-width: 440px;
+  padding: 0 18px;
+  box-sizing: border-box;
 }
 
 .mobile-legacy-controls :deep(.player-controls) {
@@ -359,10 +429,17 @@ const closePlayer = (): void => {
   background: rgb(var(--s-primary));
   color: rgb(var(--s-on-primary));
   box-shadow: 0 8px 22px rgb(var(--s-primary) / 0.3);
+  width: 56px !important;
+  height: 56px !important;
+}
+
+.mobile-legacy-controls :deep(.player-controls > button) {
+  width: 46px !important;
+  height: 46px !important;
 }
 
 .mobile-legacy-controls :deep(.player-controls > button:not(:nth-child(3))) {
-  color: rgb(var(--s-cover) / 0.72);
+  color: rgb(var(--s-cover) / 0.76);
 }
 
 
@@ -384,10 +461,19 @@ const closePlayer = (): void => {
     grid-row: 2;
     justify-self: center;
     width: min(44vh, 28vw);
+    height: auto;
+    aspect-ratio: 1;
+    margin-top: 0;
     border-radius: 18px;
+    -webkit-mask-image: none;
+    mask-image: none;
     box-shadow:
       0 2px 4px rgb(0 0 0 / 0.18),
       0 12px 30px rgb(0 0 0 / 0.4);
+  }
+
+  .mobile-legacy-cover-shade {
+    display: none;
   }
 
   .mobile-legacy-data {
@@ -396,6 +482,8 @@ const closePlayer = (): void => {
     justify-self: center;
     width: 100%;
     max-width: min(100%, 420px);
+    margin-top: 0;
+    padding: 0;
   }
 
   .mobile-legacy-data :deep(.player-data) {
@@ -414,6 +502,7 @@ const closePlayer = (): void => {
     width: 100%;
     height: 100%;
     min-height: 0;
+    padding: 0;
   }
 
   .mobile-legacy-lyric :deep(.lyric-area) {
@@ -425,6 +514,7 @@ const closePlayer = (): void => {
     grid-row: 4;
     justify-self: center;
     width: min(100%, 400px);
+    padding: 0;
   }
 
   .mobile-legacy-controls {
@@ -432,6 +522,17 @@ const closePlayer = (): void => {
     grid-row: 5;
     justify-self: center;
     width: min(100%, 400px);
+    padding: 0;
+  }
+
+  .mobile-legacy-controls :deep(.player-controls > button) {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .mobile-legacy-controls :deep(.player-controls > button:nth-child(3)) {
+    width: 50px !important;
+    height: 50px !important;
   }
 }
 
@@ -454,12 +555,16 @@ const closePlayer = (): void => {
 @media (orientation: portrait) and (max-height: 720px) {
   .mobile-legacy-main {
     gap: 8px;
-    padding: 8px 16px calc(12px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
+    padding: 0 0 calc(12px + var(--sai-bottom, env(safe-area-inset-bottom, 0px)));
   }
 
   .mobile-legacy-cover {
-    width: min(40vw, 19vh);
-    border-radius: 20px;
+    height: clamp(240px, 48dvh, 420px);
+    border-radius: 0;
+  }
+
+  .mobile-legacy-data {
+    margin-top: clamp(-116px, -11dvh, -88px);
   }
 
   .mobile-legacy-lyric :deep(.lyric-area) {

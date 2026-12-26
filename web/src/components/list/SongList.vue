@@ -1105,7 +1105,7 @@ defineExpose({
       <Transition name="fade">
         <div
           v-if="canScrollTop && !batch.active.value"
-          class="rounded-full bg-surface-panel backdrop-blur-2xl backdrop-saturate-150 shadow-lg border border-solid border-primary/10"
+          class="rounded-full bg-surface-panel shadow-lg border border-solid border-primary/10"
         >
           <SButton
             type="primary"
@@ -1124,7 +1124,7 @@ defineExpose({
       <Transition name="fade">
         <div
           v-if="playingIndex >= 0 && !batch.active.value"
-          class="rounded-full bg-surface-panel backdrop-blur-2xl backdrop-saturate-150 shadow-lg border border-solid border-primary/10"
+          class="rounded-full bg-surface-panel shadow-lg border border-solid border-primary/10"
         >
           <SButton type="primary" variant="bordered" circle :size="40" @click="scrollToPlaying">
             <template #icon>

@@ -487,6 +487,10 @@ export const useSettingsStore = defineStore(
         if (!["mesh", "isolation", "titanium"].includes(player.playerBgRenderer)) {
           player.playerBgRenderer = "mesh";
         }
+        // 旧版本或异常存档中的非法播放器布局回退到默认经典布局
+        if (!["classic", "fullCover", "fullLyric", "apple"].includes(player.layout)) {
+          player.layout = "classic";
+        }
       },
     },
   },

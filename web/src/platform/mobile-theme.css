@@ -7,12 +7,18 @@
  */
 
 :root {
-  --m-ui-gutter: 16px;
-  --m-ui-card: rgb(var(--s-on-surface) / 0.05);
-  --m-ui-card-strong: rgb(var(--s-on-surface) / 0.075);
-  --m-ui-line: rgb(var(--s-on-surface) / 0.085);
-  --m-ui-text-2: rgb(var(--s-on-surface) / 0.62);
-  --m-ui-text-3: rgb(var(--s-on-surface) / 0.42);
+  --m-ui-gutter: var(--ds-space-4, 16px);
+  --m-ui-card: var(--ds-surface-card, rgb(var(--s-on-surface) / 0.05));
+  --m-ui-card-strong: var(--ds-surface-card-strong, rgb(var(--s-on-surface) / 0.075));
+  --m-ui-line: var(--ds-border-subtle, rgb(var(--s-on-surface) / 0.085));
+  --m-ui-text-2: var(--ds-text-2, rgb(var(--s-on-surface) / 0.68));
+  --m-ui-text-3: var(--ds-text-3, rgb(var(--s-on-surface) / 0.5));
+}
+
+/* 亮色主题使用更清晰的辅助文字，避免 0.42 透明度过淡 */
+html:not(.dark) {
+  --m-ui-text-2: rgb(var(--s-on-surface) / 0.72);
+  --m-ui-text-3: rgb(var(--s-on-surface) / 0.56);
 }
 
 html[data-mobile-ui] {
@@ -24,7 +30,6 @@ html[data-mobile-ui] body {
     radial-gradient(120% 70% at 12% -8%, rgb(var(--s-primary) / 0.16), transparent 54%),
     radial-gradient(90% 60% at 100% 4%, rgb(126 94 255 / 0.1), transparent 58%),
     rgb(var(--s-surface));
-  background-attachment: fixed;
 }
 
 html[data-mobile-ui] .player-shell.mobile-shell {
@@ -37,10 +42,9 @@ html[data-mobile-ui] .player-shell > .flex-1 > header.h-16 {
   z-index: 40;
   height: 58px !important;
   padding: 0 12px !important;
-  background: rgb(var(--s-surface) / 0.74);
+  background: rgb(var(--s-surface) / 0.97);
   border-bottom: 1px solid var(--m-ui-line);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  /* 固定顶栏不再使用 backdrop-filter：滚动时每帧重算背景模糊是列表卡顿的主因之一 */
 }
 
 /* ── 主滚动区 ──────────────────────────────────────────── */
@@ -317,13 +321,13 @@ html[data-mobile-ui] main [data-song-item] .song-row-info .text-\[15px\] {
 html[data-mobile-ui] main [data-song-item] .song-row-info .text-xs,
 html[data-mobile-ui] main [data-song-item] .song-row-info .text-\[11px\] {
   margin-top: 2px;
-  font-size: 10.5px !important;
+  font-size: 11px !important;
   color: var(--m-ui-text-3) !important;
 }
 
 html[data-mobile-ui] main [data-song-item] .song-row-duration {
   width: 42px !important;
-  font-size: 10.5px !important;
+  font-size: 11px !important;
   color: var(--m-ui-text-3) !important;
 }
 
@@ -498,8 +502,14 @@ html[data-mobile-ui] [data-dialog-content]:has(.settings-shell) > button.absolut
   z-index: 30;
   top: calc(12px + var(--sai-top, env(safe-area-inset-top, 0px))) !important;
   right: calc(12px + var(--sai-right, env(safe-area-inset-right, 0px))) !important;
-  background: rgb(var(--s-on-surface) / 0.06);
-  backdrop-filter: blur(8px);
+  width: var(--ds-touch, 44px) !important;
+  height: var(--ds-touch, 44px) !important;
+  border: 1px solid var(--m-ui-line);
+  background: rgb(var(--s-surface) / 0.96);
+}
+
+html[data-mobile-ui] [data-dialog-content]:has(.settings-shell) > button.absolute:active {
+  background: rgb(var(--s-on-surface) / 0.12);
 }
 
 html[data-mobile-ui] .settings-shell {
@@ -526,7 +536,7 @@ html[data-mobile-ui] .settings-side > h2 {
   display: block !important;
   height: auto !important;
   margin: 0 !important;
-  padding: 0 48px 0 2px !important;
+  padding: 0 56px 0 2px !important;
   font-size: 24px !important;
   line-height: 1.2 !important;
   letter-spacing: -0.03em;
@@ -572,13 +582,17 @@ html[data-mobile-ui] .settings-nav nav::-webkit-scrollbar {
 html[data-mobile-ui] .settings-nav nav > * {
   flex: 0 0 auto !important;
   width: auto !important;
-  height: 34px !important;
+  min-height: 36px !important;
+  height: 36px !important;
   gap: 5px !important;
-  padding: 0 12px !important;
+  padding: 0 13px !important;
   border: 1px solid transparent;
   border-radius: 999px !important;
   background: rgb(var(--s-on-surface) / 0.05);
   font-size: 12px !important;
+  transition:
+    background-color var(--ds-dur-fast, 120ms) ease,
+    border-color var(--ds-dur-fast, 120ms) ease;
 }
 
 html[data-mobile-ui] .settings-nav nav > * > span {
@@ -645,8 +659,13 @@ html[data-mobile-ui] .settings-content .text-base {
 
 html[data-mobile-ui] .settings-content .text-sm.text-on-surface-variant\/70 {
   margin-top: 2px !important;
-  font-size: 10.5px !important;
-  line-height: 1.35 !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  color: var(--m-ui-text-3) !important;
+}
+
+html[data-mobile-ui] .settings-content .text-sm.text-on-surface-variant\/50,
+html[data-mobile-ui] .settings-content .text-xs.text-on-surface-variant\/50 {
   color: var(--m-ui-text-3) !important;
 }
 
@@ -675,9 +694,7 @@ html[data-mobile-ui] main .border-dashed {
 /* ── 迷你播放条 ─────────────────────────────────────────── */
 html[data-mobile-ui] .mobile-player-inner {
   border: 1px solid rgb(var(--s-on-surface) / 0.1) !important;
-  background: rgb(var(--s-surface-panel) / 0.9) !important;
-  backdrop-filter: blur(26px) saturate(1.4);
-  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  background: rgb(var(--s-surface-panel) / 0.98) !important;
   box-shadow:
     0 10px 26px rgb(0 0 0 / 0.18),
     inset 0 1px 0 rgb(var(--s-on-surface) / 0.08) !important;
@@ -685,7 +702,7 @@ html[data-mobile-ui] .mobile-player-inner {
 
 html.dark[data-mobile-ui] .mobile-player-inner {
   border-color: rgb(255 255 255 / 0.1) !important;
-  background: rgb(24 26 32 / 0.88) !important;
+  background: rgb(24 26 32 / 0.97) !important;
   box-shadow:
     0 14px 36px rgb(0 0 0 / 0.42),
     inset 0 1px 0 rgb(255 255 255 / 0.08) !important;
@@ -735,4 +752,45 @@ html[data-mobile-ui] .stats-page-head p {
 /* 手机端不显示键盘快捷键提示 */
 html[data-mobile-ui] .search-footer-hints {
   display: none !important;
+}
+
+/* ── 统一按压反馈与触控 ─────────────────────────────────── */
+html[data-mobile-ui] main [data-ui="home-hero"],
+html[data-mobile-ui] main [data-ui="home-quick-actions"] > *,
+html[data-mobile-ui] main .cover-card,
+html[data-mobile-ui] main .collection-card {
+  transition:
+    transform var(--ds-dur-fast, 120ms) var(--ds-ease-standard, ease),
+    background-color var(--ds-dur-fast, 120ms) ease,
+    border-color var(--ds-dur-fast, 120ms) ease;
+}
+
+html[data-mobile-ui] main [data-ui="home-quick-actions"] > *:active,
+html[data-mobile-ui] main .cover-card:active,
+html[data-mobile-ui] main .collection-card:active {
+  transform: scale(0.985);
+}
+
+/* 列表行点击区域补足，避免误触和点不中 */
+html[data-mobile-ui] main [data-song-item] {
+  min-height: 72px;
+}
+
+/* 空状态在亮暗主题下保持可读 */
+html:not(.dark)[data-mobile-ui] main .border-dashed {
+  border-color: rgb(var(--s-on-surface) / 0.14) !important;
+  color: rgb(var(--s-on-surface) / 0.56);
+}
+
+/* 设置页搜索框统一高度与触控 */
+html[data-mobile-ui] .settings-search input {
+  min-height: 42px;
+  font-size: 13.5px !important;
+}
+
+/* 平板宽度下限制设置正文行宽，避免内容被拉得过散 */
+@media (min-width: 641px) and (max-width: 1024px) {
+  html[data-mobile-ui] .settings-content > div {
+    max-width: 720px;
+  }
 }

@@ -2172,9 +2172,19 @@
         };
 
         const overlayStyle = `
+          /* 触控拖拽：选择模式下禁用浏览器手势/滚动抢占，避免 pointercancel 导致拖不动 */
+          html.uit-touch-lock,
+          html.uit-touch-lock body,
+          html.uit-touch-lock body * {
+            touch-action: none !important;
+            -webkit-user-select: none !important;
+            user-select: none !important;
+            -webkit-touch-callout: none !important;
+          }
           #__uit_overlay {
             position: fixed; inset: 0; z-index: 2147483647;
-            pointer-events: none; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            pointer-events: none; touch-action: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
           }
           #__uit_overlay .uit-hover {
             position: absolute; display: none; pointer-events: none;
@@ -2195,17 +2205,34 @@
           }
           #__uit_overlay .uit-shield {
             position: absolute; inset: 0; pointer-events: auto; cursor: move;
+            touch-action: none;
           }
           #__uit_overlay .uit-handle {
-            position: absolute; z-index: 2; width: 9px; height: 9px;
-            margin: -5px 0 0 -5px; pointer-events: auto;
-            border: 1px solid #2b1311; border-radius: 3px; background: #fe7971;
+            position: absolute; z-index: 2; width: 16px; height: 16px;
+            margin: -9px 0 0 -9px; pointer-events: auto; touch-action: none;
+            border: 1.5px solid #2b1311; border-radius: 4px; background: #fe7971;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
           }
           #__uit_overlay .uit-nw { left: 0; top: 0; cursor: nwse-resize; }
           #__uit_overlay .uit-ne { left: 100%; top: 0; cursor: nesw-resize; }
           #__uit_overlay .uit-sw { left: 0; top: 100%; cursor: nesw-resize; }
           #__uit_overlay .uit-se { left: 100%; top: 100%; cursor: nwse-resize; }
         `;
+
+        const setTouchLock = (enabled) => {
+          if (!frameDoc || !frameDoc.documentElement) return;
+          frameDoc.documentElement.classList.toggle("uit-touch-lock", !!enabled);
+        };
+
+        const capturePointer = (target, event) => {
+          try {
+            if (target && typeof target.setPointerCapture === "function") {
+              target.setPointerCapture(event.pointerId);
+            }
+          } catch (_) {
+            /* 某些 WebView 在指针已释放时抛错，忽略即可 */
+          }
+        };
 
         const ensureOverlay = () => {
           if (!frameDoc || !frameDoc.body) return null;
@@ -2231,7 +2258,9 @@
               '<span class="uit-handle uit-se" data-handle="se"></span>' +
               "</div>";
             frameDoc.body.appendChild(overlay);
-            overlay.querySelector(".uit-shield").addEventListener("pointerdown", startMove);
+            overlay.querySelector(".uit-shield").addEventListener("pointerdown", (event) =>
+              startMove(event, event.currentTarget),
+            );
             for (const handle of overlay.querySelectorAll(".uit-handle")) {
               handle.addEventListener("pointerdown", (event) =>
                 startResize(event, handle.dataset.handle),
@@ -2278,7 +2307,9 @@
          * 之前要先点一下选中、再拖选框，真实鼠标很容易以为“拖不动”。
          */
         const onFramePointerDown = (event) => {
-          if (state.interaction || event.button !== 0 || state.drag) return;
+          if (state.interaction || state.drag) return;
+          if (!event.isPrimary) return;
+          if (event.pointerType === "mouse" && event.button !== 0) return;
           const target = event.target;
           if (!(target instanceof frameWindow.Element)) return;
           // 选框和四角手柄自己处理 pointerdown，避免重复进入拖拽
@@ -2289,7 +2320,7 @@
           event.stopPropagation();
           event.stopImmediatePropagation();
           if (state.selected !== element) selectElement(element);
-          startMove(event);
+          startMove(event, element);
         };
 
         const onFrameMove = (event) => {
@@ -2337,10 +2368,11 @@
           commitState();
         };
 
-        const startMove = (event) => {
+        const startMove = (event, captureTarget) => {
           if (state.interaction || !state.selected) return;
           event.preventDefault();
           event.stopPropagation();
+          capturePointer(captureTarget || state.selected, event);
           const rect = state.selected.getBoundingClientRect();
           const current = findOverride();
           const translate = current && current.props.translate
@@ -2364,8 +2396,11 @@
 
         const startResize = (event, handle) => {
           if (state.interaction || !state.selected) return;
+          if (!event.isPrimary) return;
+          if (event.pointerType === "mouse" && event.button !== 0) return;
           event.preventDefault();
           event.stopPropagation();
+          capturePointer(event.currentTarget, event);
           const rect = state.selected.getBoundingClientRect();
           const current = findOverride();
           const translate = current && current.props.translate
@@ -2448,6 +2483,14 @@
           frameDoc.addEventListener("pointermove", onFrameMove, true);
           frameDoc.addEventListener("keydown", onFrameKeyDown, true);
           frameDoc.addEventListener("scroll", updateSelectionBox, true);
+          frameDoc.addEventListener(
+            "dragstart",
+            (event) => {
+              if (!state.interaction) event.preventDefault();
+            },
+            true,
+          );
+          setTouchLock(!state.interaction);
           if (frameWindow) frameWindow.addEventListener("resize", updateSelectionBox);
         };
 
@@ -2610,9 +2653,11 @@
             if (state.interaction) {
               clearSelection();
               if (overlay) overlay.style.display = "none";
+              setTouchLock(false);
               setStatus("交互预览：现在可以直接点击和滚动应用");
             } else {
               if (overlay) overlay.style.display = "block";
+              setTouchLock(true);
               setStatus("选择模式：点击组件开始调整");
             }
           });

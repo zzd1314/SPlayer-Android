@@ -1,5 +1,6 @@
 @import "/fonts/font.css";
 @import "./markdown.css";
+@import "./design-system.css";
 @import "./reduced-motion.css";
 @import "./view-transitions.css";
 

@@ -1,10 +1,16 @@
 package top.imsyy.splayernext.playback
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.database.ContentObserver
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -85,14 +91,89 @@ class PlayerController(
     /** 切音频设备时暂停 */
     private var pauseOnDeviceSwitch = false
 
-    /** 当前音量 */
+    /** 当前系统媒体音量（0.0 ~ 1.0，跟随 AudioManager.STREAM_MUSIC） */
     private var volume = 1f
+
+    /** 系统媒体音量变化监听（音量键 / 系统面板 / 其他应用） */
+    private var systemVolumeReceiver: BroadcastReceiver? = null
+    private var systemVolumeObserver: ContentObserver? = null
 
     /** 淡入淡出时长 */
     private var fadeDurationMs = 200L
 
     private val audioManager: AudioManager
         get() = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    init {
+        volume = currentSystemVolume()
+        registerSystemVolumeListener()
+    }
+
+    private fun streamMaxVolume(): Int {
+        return runCatching {
+            audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+        }.getOrDefault(15)
+    }
+
+    /** 读取 Android 系统媒体流音量，并归一化到 0.0 ~ 1.0 */
+    private fun currentSystemVolume(): Float {
+        val max = streamMaxVolume()
+        val index = runCatching {
+            audioManager.getStreamVolume(AudioManager.STREAM_MUSIC).coerceIn(0, max)
+        }.getOrDefault(max)
+        return (index.toFloat() / max.toFloat()).coerceIn(0f, 1f)
+    }
+
+    private fun registerSystemVolumeListener() {
+        if (systemVolumeReceiver != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(ctx: Context?, intent: Intent?) {
+                val streamType = intent?.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, -1) ?: -1
+                if (streamType != AudioManager.STREAM_MUSIC) return
+                handleSystemVolumeChanged()
+            }
+        }
+        runCatching {
+            val filter = IntentFilter(ACTION_VOLUME_CHANGED)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+            } else {
+                context.registerReceiver(receiver, filter)
+            }
+            systemVolumeReceiver = receiver
+        }
+        val observer = object : ContentObserver(mainHandler) {
+            override fun onChange(selfChange: Boolean) {
+                handleSystemVolumeChanged()
+            }
+        }
+        runCatching {
+            context.contentResolver.registerContentObserver(
+                Settings.System.getUriFor("volume_music"),
+                false,
+                observer,
+            )
+            systemVolumeObserver = observer
+        }
+    }
+
+    private fun unregisterSystemVolumeListener() {
+        systemVolumeReceiver?.let { receiver ->
+            runCatching { context.unregisterReceiver(receiver) }
+        }
+        systemVolumeReceiver = null
+        systemVolumeObserver?.let { observer ->
+            runCatching { context.contentResolver.unregisterContentObserver(observer) }
+        }
+        systemVolumeObserver = null
+    }
+
+    private fun handleSystemVolumeChanged() {
+        val next = currentSystemVolume()
+        if (kotlin.math.abs(next - volume) < 0.0001f) return
+        volume = next
+        emitStatus()
+    }
 
     /** 播放器实例（必须在主线程创建） */
     private fun ensurePlayer(): ExoPlayer {
@@ -117,7 +198,8 @@ class PlayerController(
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
-        player.volume = volume
+        // 音量统一交给系统媒体流控制，ExoPlayer 始终保持满增益（仅淡入淡出临时调整）
+        player.volume = 1f
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
@@ -172,7 +254,7 @@ class PlayerController(
             put("state", stateOf())
             put("position", position)
             put("duration", duration)
-            put("volume", (player?.volume ?: volume).toDouble())
+            put("volume", currentSystemVolume().toDouble())
             put("speed", (player?.playbackParameters?.speed ?: 1f).toDouble())
             put("isFinished", player?.playbackState == Player.STATE_ENDED)
         }
@@ -321,7 +403,10 @@ class PlayerController(
             val title = meta?.optString("title").orEmpty()
             val artist = meta?.optJSONArray("artists")?.optJSONObject(0)?.optString("name").orEmpty()
             val album = meta?.optJSONObject("album")?.optString("name").orEmpty()
-            val artwork = meta?.optString("cover").orEmpty()
+            // 系统控制中心 / 媒体通知 / 灵动岛都从 MediaSession 读取封面，优先用高清原图，
+            // 列表缩略图（cover，通常 300px）放大后会在系统大卡片里明显发糊
+            val artwork = meta?.optString("coverOriginal").orEmpty()
+                .ifEmpty { meta?.optString("cover").orEmpty() }
             val metadata = MediaMetadata.Builder()
                 .setTitle(title)
                 .setArtist(artist)
@@ -433,14 +518,19 @@ class PlayerController(
     }
 
     suspend fun setVolume(value: Float): JSONObject = withContext(Dispatchers.Main) {
-        volume = value.coerceIn(0f, 1f)
-        exo?.volume = volume
-        config.set("player.volume", volume.toDouble())
+        val max = streamMaxVolume()
+        val target = kotlin.math.round(value.coerceIn(0f, 1f) * max).toInt().coerceIn(0, max)
+        runCatching {
+            audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+        }
+        val applied = currentSystemVolume()
+        volume = applied
+        config.set("player.volume", applied.toDouble())
         emitStatus()
-        ipcOk()
+        ipcOk(applied.toDouble())
     }
 
-    suspend fun getVolume(): JSONObject = ipcOk((exo?.volume ?: volume).toDouble())
+    suspend fun getVolume(): JSONObject = ipcOk(currentSystemVolume().toDouble())
 
     fun setFadeDuration(ms: Long): JSONObject {
         fadeDurationMs = ms.coerceIn(0, 5000)
@@ -587,6 +677,7 @@ class PlayerController(
     /** 停止并释放 */
     fun release() {
         stopTicker()
+        unregisterSystemVolumeListener()
         exo?.release()
         exo = null
     }
@@ -640,17 +731,17 @@ class PlayerController(
         fadeJob?.cancel()
         val duration = if (config.bool("player.fadeEnabled", true)) fadeDurationMs else 0
         if (duration <= 0) {
-            player.volume = volume
+            player.volume = 1f
             return
         }
         fadeJob = scope.launch {
             val steps = 20
             player.volume = 0f
             repeat(steps) { index ->
-                player.volume = volume * (index + 1) / steps
+                player.volume = (index + 1).toFloat() / steps
                 delay(duration / steps)
             }
-            player.volume = volume
+            player.volume = 1f
         }
     }
 
@@ -661,6 +752,7 @@ class PlayerController(
         val duration = if (config.bool("player.fadeEnabled", true)) fadeDurationMs else 0
         if (duration <= 0) {
             player.pause()
+            player.volume = 1f
             return
         }
         fadeJob = scope.launch {
@@ -671,8 +763,13 @@ class PlayerController(
                 delay(duration / steps)
             }
             player.pause()
-            player.volume = volume
+            player.volume = 1f
         }
+    }
+
+    private companion object {
+        const val ACTION_VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
+        const val EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE"
     }
 }
 
